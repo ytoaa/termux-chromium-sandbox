@@ -288,6 +288,21 @@
    "at": "2026-11-12T07:26:03Z",
    "infra_failures": 1,
    "failure_jobs": "build (result=failure)"
+  },
+  "f7cfea1bce02c6ea": {
+   "classification": "unknown",
+   "issue": 47,
+   "retry_approved": false,
+   "approval_consumed_issues": [],
+   "inputs": {
+    "recipe_sha": "680b0efc1dcd45f9",
+    "host_sha": "5a1095ed4cbdeef4",
+    "port_sha": "a32d4dd57bd2709e"
+   },
+   "stage": "build",
+   "at": "2026-11-22T07:07:26Z",
+   "infra_failures": 1,
+   "failure_jobs": "build (result=failure)"
   }
  },
  "history": [
@@ -354,6 +369,10 @@
   {
    "at": "2026-11-16T06:49:31Z",
    "success": "157.0.8103.78 sig=30e821bef150cd11"
+  },
+  {
+   "at": "2026-11-22T07:07:26Z",
+   "blocked": "f7cfea1bce02c6ea build/unknown"
   }
  ]
 }
