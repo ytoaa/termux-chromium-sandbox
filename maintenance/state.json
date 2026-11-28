@@ -11,26 +11,26 @@
   "note": "Manual human-approved promotion (Plan B) prepared 2026-10-27 \u2014 APPLY VIA CAS ONLY AFTER promotion PR (branch promotion/r11-r4-validated) IS MERGED. Same -4 binary, R11 diagnostics retained, no rebuild (port-input-hash 061ae7ead9c3b2b8 and signature 0aa721739cab92e1 INVARIANT across promotion edit, proven by recomputation). Replaces -2 baseline (cf2cb2a8..., ci 40104615699, sig ad5b0fdb8c7a9777) \u2014 prior record preserved verbatim in port.toml [gates].device_gate_history and candidates[]. Device audit: issue #12 (BPF renderer filters=2 nnp=1 + P2b causality 2->1 & Activated 0; broker alive-window; SIGSYS collision -4=0 vs -3=96 with R10/R11 marker sequences; Aquarium original-site 5-stage A/B zero crashes \u2014 original RESULT_CODE_INVALID_SANDBOX_STATE NOT reproduced => INCONCLUSIVE maintained, NOT claimed solved; AV1 NOT VERIFIED). blocked[0aa721739cab92e1] RETAINED by policy (runner node24 infra audit; issue #20 closed) => publisher ledger-lookup keeps LEDGER-REFUSE \u2014 validated promotion is independent of any release/publish action; publisher stays disabled_manually."
  },
  "last_successful_build": {
-  "upstream_version": "157.0.8103.78",
+  "upstream_version": "158.0.8127.88",
   "revision": 1,
-  "package_version": "157.0.8103.78",
-  "deb_version": "157.0.8103.78",
+  "package_version": "158.0.8127.88",
+  "deb_version": "158.0.8127.88",
   "pkg_revision_env": "",
-  "termux_ref": "96510739c6aa3b720071216088db360b40a13654",
+  "termux_ref": "b86aa10b215a5dc64ccbe869704d9c371d756958",
   "port_sha": "a32d4dd57bd2709e",
-  "signature": "30e821bef150cd11",
+  "signature": "fc2f7f0728264532",
   "signature_schema": 2,
-  "recipe_sha": "8def8250ee1653f0",
-  "host_sha": "b4115358d214317a",
+  "recipe_sha": "5c18d31035c31eef",
+  "host_sha": "682bd44cda4f5cda",
   "is_revision": false,
   "status": "BUILD_VERIFIED_CANDIDATE",
-  "deb_sha256": "13eeb03c20e4e1e152fb474d489d96a2552a62a5bed3a8a3b500ade85631e07b",
-  "termux_sha": "96510739c6aa3b720071216088db360b40a13654",
-  "ci_run": 43819414690,
-  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/43819414690",
-  "artifact": "build-43819414690",
+  "deb_sha256": "249afd2d5ed5c305abc930fa7826606c4397c191946ac9cde2c25df8fe6d0dfa",
+  "termux_sha": "b86aa10b215a5dc64ccbe869704d9c371d756958",
+  "ci_run": 46124204385,
+  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/46124204385",
+  "artifact": "build-46124204385",
   "artifact_verified": false,
-  "recorded_at": "2026-11-16T06:49:31Z",
+  "recorded_at": "2026-11-28T08:05:56Z",
   "validated": false
  },
  "candidates": [
@@ -180,6 +180,29 @@
    "artifact": "build-43819414690",
    "artifact_verified": false,
    "recorded_at": "2026-11-16T06:49:31Z",
+   "validated": false
+  },
+  {
+   "upstream_version": "158.0.8127.88",
+   "revision": 1,
+   "package_version": "158.0.8127.88",
+   "deb_version": "158.0.8127.88",
+   "pkg_revision_env": "",
+   "termux_ref": "b86aa10b215a5dc64ccbe869704d9c371d756958",
+   "port_sha": "a32d4dd57bd2709e",
+   "signature": "fc2f7f0728264532",
+   "signature_schema": 2,
+   "recipe_sha": "5c18d31035c31eef",
+   "host_sha": "682bd44cda4f5cda",
+   "is_revision": false,
+   "status": "BUILD_VERIFIED_CANDIDATE",
+   "deb_sha256": "249afd2d5ed5c305abc930fa7826606c4397c191946ac9cde2c25df8fe6d0dfa",
+   "termux_sha": "b86aa10b215a5dc64ccbe869704d9c371d756958",
+   "ci_run": 46124204385,
+   "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/46124204385",
+   "artifact": "build-46124204385",
+   "artifact_verified": false,
+   "recorded_at": "2026-11-28T08:05:56Z",
    "validated": false
   }
  ],
@@ -373,6 +396,10 @@
   {
    "at": "2026-11-22T07:07:26Z",
    "blocked": "f7cfea1bce02c6ea build/unknown"
+  },
+  {
+   "at": "2026-11-28T08:05:56Z",
+   "success": "158.0.8127.88 sig=fc2f7f0728264532"
   }
  ]
 }
