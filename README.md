@@ -8,24 +8,56 @@ Termux's `x11-packages/chromium` ships with the sandbox unusable; its own
 maintainer note (build.sh) says the seccomp-bpf path needs "lots of patches"
 and invites a PR. This project is that attempt.
 
-## Install via Termux's package manager (`pkg`)
+## Use it on another device (fresh Termux, aarch64)
 
-A signed APT repository is published to GitHub Pages on every release
-(`gh-pages` branch, key fingerprint `319F A678 29EC 72F8 66C1 FFE2 B165 02EA D105 DD3C`):
+`chromium-sandboxed` is a **separate package** from stock `chromium`, so it can
+coexist with it. Requirements: Termux (install from F-Droid or the GitHub
+releases — the Play Store build is outdated), an **arm64/aarch64** Android
+device, and the Termux:X11 app for display.
 
+### 1. Prerequisites
+```bash
+pkg update && pkg upgrade
+pkg install x11-repo          # needed for gtk3/mesa/libx11/…
+pkg install termux-x11-nightly
+# optional audio: pkg install pulseaudio
+```
+Install the **Termux:X11** app from F-Droid/GitHub (matching the nightly package).
+
+### 2. Add the signed repository (one time)
+Key fingerprint: `319F A678 29EC 72F8 66C1 FFE2 B165 02EA D105 DD3C`
 ```bash
 curl -fsSL https://ytoaa.github.io/termux-chromium-sandbox/chromium-sandboxed.gpg \
   -o $PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg
 echo "deb [signed-by=$PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg] \
 https://ytoaa.github.io/termux-chromium-sandbox/ stable main" \
   > $PREFIX/etc/apt/sources.list.d/chromium-sandboxed.list
-pkg update                          # refresh package lists
+```
+
+### 3. Install / update
+```bash
+pkg update
 pkg install chromium-sandboxed
 pkg upgrade chromium-sandboxed      # when a new release is published
 ```
+The repository is refreshed automatically on every published release (GitHub
+Pages, deployed from an Actions artifact; newest 3 versions retained).
+
+### 4. Run (X11)
+```bash
+termux-x11 :0 &                     # then open the Termux:X11 app
+DISPLAY=:0 chromium-sandboxed       # product launcher (shield preload included)
+```
+Use the launcher, **not** the raw `chrome` binary — the launcher preloads
+`libtermux-gnp-fix.so`, which the sandbox needs on Android.
+
+### Manual alternative (no third-party repo)
+Download `chromium-sandboxed_<version>_aarch64.deb` from
+[Releases](https://github.com/ytoaa/termux-chromium-sandbox/releases), install
+its dependencies (`pkg install x11-repo` first), then `dpkg -i <deb>`.
 
 Releases are published with the automated gates as verification (device tests
-are optional evidence). Package identity stays separate from stock `chromium`.
+are optional evidence). Only `aarch64` Termux is supported.
 
 ## Status
 
