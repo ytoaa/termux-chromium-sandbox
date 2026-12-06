@@ -332,6 +332,14 @@ jobs:
           python3 port/maintenance.py apply --state state.json --plan plan.json \
             --result result.json --out state2.json --issues-out ops.json
 
+      - name: Auto-promote validated baseline (policy 2026-12-06, no device-test gate)
+        run: |
+          set -euo pipefail
+          [ -f state2.json ] || { echo "no state change to promote"; exit 0; }
+          python3 port/auto_promote.py --state state2.json --out state3.json \
+            --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mv state3.json state2.json
+
       - name: Create/comment block issues (engine-deduplicated, fail-closed)
         env:
           GH_TOKEN: ${{ github.token }}

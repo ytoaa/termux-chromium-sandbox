@@ -1,4 +1,8 @@
 # Contract ledger — validated baseline: run #31 / Chromium 156.0.8078.47 (Round 13 promotion 2026-10-24).
+# NOTE (Round 36, 2026-12-06): this [port].last_validated_* block is the
+# human/milestone ledger. Since Round 36 the LIVE validated baseline is
+# maintenance/state.json:validated and is promoted automatically by
+# port/auto_promote.py (no device-test gate); the two are expected to diverge.
 # Prior validated baseline run #28 / 155.0.8059.84 preserved in gates.device_gate_history.
 [port]
 version = "0.1.0"

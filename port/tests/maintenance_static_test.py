@@ -41,7 +41,12 @@ check('[s12] build invoked via reusable call only (no dispatch API)',
 check('[s14] state path locked to maintenance-state', dj.count('maintenance-state')>=6 and 'maintenance/state.json' in dj)
 check('[s15] issue label dedup used', 'auto-build-blocked' in dj)
 check('[s16] no apt/release/publish verbs', not any(k in dj.lower() for k in ('apt','gh release','deploy-pages','package publish')))
-check('[s17] validated never written by workflow', 'last_validated' not in dj)
+# Policy change 2026-12-06: validation is promoted automatically by the explicit
+# auto-promote step (no device-test gate); the old human-only invariant is
+# replaced, and 'last_validated' (port.toml audit field) still must not be
+# written by the workflow.
+check('[s17] validated promoted only via explicit auto-promote step (policy 2026-12-06)',
+      'last_validated' not in dj and 'auto_promote.py' in dj)
 
 seed=json.load(open(os.path.join(ROOT,'..','maintenance/state.seed.json')))
 with open(os.path.join(ROOT,'port.toml'),'rb') as f: t=tomllib.load(f)
