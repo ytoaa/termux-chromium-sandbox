@@ -17,5 +17,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24)
+        with:
+          # Full history so the R12 policy-immutability check (T15) really runs
+          # instead of being skipped on a shallow checkout.
+          fetch-depth: 0
       - name: Run existing publisher, maintenance, and seccomp fixture regressions
         run: bash port/ci.sh selftest
