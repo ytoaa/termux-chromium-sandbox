@@ -2,6 +2,8 @@
 <body style="font-family:sans-serif;max-width:760px;margin:2em auto">
 <h1>termux-chromium-sandbox APT repository</h1>
 <p>Signed APT repository for <code>chromium-sandboxed</code> (Termux, aarch64).</p>
+<p>Prerequisites: <code>pkg install x11-repo</code>, <code>pkg install termux-x11-nightly</code>
+and the Termux:X11 app. Run with <code>DISPLAY=:0 chromium-sandboxed</code>.</p>
 <pre>
 curl -fsSL https://ytoaa.github.io/termux-chromium-sandbox/chromium-sandboxed.gpg \
   -o $PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg
