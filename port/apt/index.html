@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>termux-chromium-sandbox APT</title>
+<body style="font-family:sans-serif;max-width:760px;margin:2em auto">
+<h1>termux-chromium-sandbox APT repository</h1>
+<p>Signed APT repository for <code>chromium-sandboxed</code> (Termux, aarch64).</p>
+<pre>
+curl -fsSL https://ytoaa.github.io/termux-chromium-sandbox/chromium-sandboxed.gpg \
+  -o $PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg
+echo "deb [signed-by=$PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg] \
+https://ytoaa.github.io/termux-chromium-sandbox/ stable main" \
+  &gt; $PREFIX/etc/apt/sources.list.d/chromium-sandboxed.list
+pkg up
+pkg install chromium-sandboxed
+</pre>
+<p>Key fingerprint: 319F A678 29EC 72F8 66C1 FFE2 B165 02EA D105 DD3C</p>
