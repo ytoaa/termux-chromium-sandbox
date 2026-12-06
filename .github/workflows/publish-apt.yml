@@ -1,0 +1,142 @@
+# Publish a signed APT repository to GitHub Pages (gh-pages branch).
+#
+# Users add one source line and then use Termux's package manager:
+#   pkg up && pkg install chromium-sandboxed
+#   pkg upgrade        (on every new pre-release)
+#
+# The repo is regenerated on each release: Packages/Packages.gz/Release/
+# InRelease/Release.gpg are rebuilt from the retained debs and signed with the
+# APT_SIGNING_KEY secret. Only the newest MAX_DEBS versions are kept so the
+# Pages site stays inside its size budget (~1 GB recommended).
+name: Publish APT repository
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to publish (empty = latest published release)
+        type: string
+        default: ""
+
+permissions:
+  contents: write   # push to gh-pages
+  actions: read
+
+concurrency:
+  group: apt-publish
+  cancel-in-progress: false
+
+env:
+  MAX_DEBS: "3"
+
+jobs:
+  publish:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24)
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Resolve release tag
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          tag="${TAG:-}"
+          if [ -z "$tag" ]; then
+            tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')
+          fi
+          [ -n "$tag" ] || { echo "::error::no published release found"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Stage deb into the pool
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p pool/main/c/chromium-sandboxed
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.deb' \
+            -D pool/main/c/chromium-sandboxed
+          ls -l pool/main/c/chromium-sandboxed
+
+      - name: Build APT metadata and sign
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          export GNUPGHOME=$(mktemp -d)
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')
+          [ -n "$key" ] || { echo "::error::no signing key imported"; exit 1; }
+
+          # keep only the newest MAX_DEBS versions (Pages size budget)
+          ls pool/main/c/chromium-sandboxed/*.deb | sort -V > all.txt
+          n=$(wc -l < all.txt)
+          if [ "$n" -gt "$MAX_DEBS" ]; then
+            head -n $((n - MAX_DEBS)) all.txt | while read -r old; do rm -f "$old"; done
+          fi
+
+          mkdir -p dists/stable/main/binary-aarch64
+          : > dists/stable/main/binary-aarch64/Packages
+          for deb in $(ls pool/main/c/chromium-sandboxed/*.deb | sort -V); do
+            ver=$(dpkg-deb -f "$deb" Version)
+            arch=$(dpkg-deb -f "$deb" Architecture)
+            [ "$arch" = "aarch64" ] || { echo "::error::unexpected arch $arch"; exit 1; }
+            size=$(stat -c %s "$deb")
+            sha=$(sha256sum "$deb" | cut -d' ' -f1)
+            {
+              echo "Package: chromium-sandboxed"
+              echo "Version: $ver"
+              echo "Architecture: aarch64"
+              echo "Maintainer: Termux Chromium Sandbox <no-reply@example.invalid>"
+              echo "Filename: pool/main/c/chromium-sandboxed/$(basename "$deb")"
+              echo "Size: $size"
+              echo "SHA256: $sha"
+              echo "Section: x11"
+              echo "Priority: optional"
+              echo "Description: Chromium with seccomp-only sandbox for Termux"
+            } >> dists/stable/main/binary-aarch64/Packages
+          done
+          gzip -9c dists/stable/main/binary-aarch64/Packages \
+            > dists/stable/main/binary-aarch64/Packages.gz
+
+          {
+            echo "Origin: termux-chromium-sandbox"
+            echo "Label: termux-chromium-sandbox"
+            echo "Suite: stable"
+            echo "Codename: stable"
+            echo "Architectures: aarch64"
+            echo "Components: main"
+            echo "Description: Signed APT repository for chromium-sandboxed (Termux aarch64)"
+            echo "Date: $(date -Ru)"
+          } > dists/stable/Release
+          gpg --batch --yes --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
+          gpg --batch --yes --clearsign -o dists/stable/InRelease dists/stable/Release
+          test -s dists/stable/InRelease
+          echo "signed with $key"
+
+      - name: Deploy to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gh-pages \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
+          rm -rf pages/dists pages/pool
+          cp -r dists pool pages/
+          git -C pages config user.name "github-actions[bot]"
+          git -C pages config user.email "github-actions[bot]@users.noreply.github.com"
+          git -C pages add -A
+          if git -C pages diff --cached --quiet; then
+            echo "no changes to publish"
+          else
+            git -C pages commit -m "apt: ${{ steps.rel.outputs.tag }}"
+            git -C pages push origin gh-pages
+          fi
+          find pages -maxdepth 3 -type f | sort
