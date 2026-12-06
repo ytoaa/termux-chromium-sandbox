@@ -19,8 +19,9 @@ curl -fsSL https://ytoaa.github.io/termux-chromium-sandbox/chromium-sandboxed.gp
 echo "deb [signed-by=$PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg] \
 https://ytoaa.github.io/termux-chromium-sandbox/ stable main" \
   > $PREFIX/etc/apt/sources.list.d/chromium-sandboxed.list
-pkg up
-pkg install chromium-sandboxed     # or: pkg upgrade chromium-sandboxed
+pkg update                          # refresh package lists
+pkg install chromium-sandboxed
+pkg upgrade chromium-sandboxed      # when a new release is published
 ```
 
 Releases are published with the automated gates as verification (device tests

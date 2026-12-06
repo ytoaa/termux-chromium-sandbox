@@ -194,3 +194,11 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - Publisher 활성화: disabled_manually → active. stale secret TCS_RELEASE_WORKFLOWS_TOKEN(2026-10-26 이후 무효, 401) 삭제 → github.token으로 배포.
 - 배포: chromium-sandboxed-v158.0.8127.107 pre-release (2026-12-06T09:54:21Z), deb sha256 0d3150de… (R35 기기 검증 산출물과 동일), SHA256SUMS/build-manifest 포함.
 - 함정 기록: 빌드 run 재실행은 해당 run의 아티팩트를 대체/삭제하므로 publisher 트리거용 재실행 금지. publish는 publish=true 새 빌드(run 47628596279)로 수행.
+
+## 26. R37 GitHub Pages APT 저장소 + pkg 설치 실검증 (2026-12-07)
+- GitHub Pages를 Actions 아티팩트 배포로 전환(git 100MB/파일 제한 때문에 gh-pages 푸시가 GH001로 거부됨). 사이트 예산 1GB, 최신 3개 deb 유지.
+- 서명 저장소: dists/stable/{InRelease,Release,Release.gpg}, Packages(.gz), pool/…deb. Release에 SHA256 추가(없으면 apt가 weak security로 거부).
+- 키: ed25519 319FA67829EC72F866C1FFE2B16502EAD105DD3C. 비밀키는 secret(단일행 base64)로, 사이트에는 바이너리 키링 게시(armored는 apt가 unsupported filetype로 거부).
+- 자동화: publish-apt.yml이 release published마다 재배포 → 자동 pre-release와 연동.
+- 테스트베드 실검증: pkg update(InRelease 서명 검증) → apt-cache policy Candidate 158.0.8127.107 → pkg install(164MB, 13MB/s) → --version Chromium 158.0.8127.107 → bpf_evidence PASS(렌더러 x9, Seccomp=2, nnp=1, broker-inodes=9, activated=7, crash 0).
+- 참고: raw chrome 바이너리로 bpf_evidence를 돌리면 shield 미적용으로 /proc/self/stat EPERM 루프(354 activations, broker FAIL) — 제품 래퍼 경로만 유효.
