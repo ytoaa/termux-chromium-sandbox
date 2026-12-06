@@ -122,6 +122,10 @@ jobs:
             echo "Components: main"
             echo "Description: Signed APT repository for chromium-sandboxed (Termux aarch64)"
             echo "Date: $(date -Ru)"
+            echo "SHA256:"
+            for f in Packages Packages.gz; do
+              echo " $(sha256sum "dists/stable/main/binary-aarch64/$f" | cut -d' ' -f1) $(stat -c %s "dists/stable/main/binary-aarch64/$f") main/binary-aarch64/$f"
+            done
           } > dists/stable/Release
           gpg --batch --yes --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
           gpg --batch --yes --clearsign -o dists/stable/InRelease dists/stable/Release
