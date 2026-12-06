@@ -14,6 +14,7 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R34-SOAK.md](reports/REPORT-R34-SOAK.md) | 60-minute device soak (stability, timers, canvas) |
 | [reports/REPORT-R35-DEVICE-158.md](reports/REPORT-R35-DEVICE-158.md) | testbed validation of 158.0.8127.107 (install, gates, 2-min GUI smoke) |
 | [reports/REPORT-R36-AUTOAPPROVE.md](reports/REPORT-R36-AUTOAPPROVE.md) | policy change (approval without device-test gate), auto-promotion, first auto-published pre-release |
+| [reports/REPORT-R37-APT.md](reports/REPORT-R37-APT.md) | signed APT repo on GitHub Pages; `pkg install` verified on the testbed |
 
 ## Latest state snapshot (as of Round 36)
 
@@ -25,6 +26,13 @@ the repository is self-explanatory without that workspace.
 * **Published pre-release**: `chromium-sandboxed-v158.0.8127.107`
   (2026-12-06T09:54:21Z), assets deb + SHA256SUMS + build-manifest; deb is
   byte-identical to the R35 device-tested artifact.
+* **APT repository (2026-12-07)**: signed repo on GitHub Pages
+  (`https://ytoaa.github.io/termux-chromium-sandbox/`, key
+  `319FA67829EC72F866C1FFE2B16502EAD105DD3C`), deployed from an Actions artifact
+  because the 164 MB deb exceeds the 100 MB git limit. Testbed verified:
+  `pkg update` → `pkg install chromium-sandboxed` (158.0.8127.107) →
+  `chromium-sandboxed --version` → `BPF EVIDENCE GATE: PASS`. Refreshed
+  automatically on every published release.
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test. `port/auto_promote.py` promotes each verified build automatically, and
   the `Publish Pre-release` workflow is enabled — every successful build on
