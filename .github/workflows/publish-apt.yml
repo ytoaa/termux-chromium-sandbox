@@ -21,8 +21,10 @@ on:
         default: ""
 
 permissions:
-  contents: write   # push to gh-pages
+  contents: read
   actions: read
+  pages: write      # GitHub Actions Pages deployment
+  id-token: write
 
 concurrency:
   group: apt-publish
@@ -126,22 +128,30 @@ jobs:
           test -s dists/stable/InRelease
           echo "signed with $key"
 
-      - name: Deploy to gh-pages
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Assemble Pages site
         run: |
           set -euo pipefail
-          git clone --depth 1 --branch gh-pages \
-            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
-          rm -rf pages/dists pages/pool
-          cp -r dists pool pages/
-          git -C pages config user.name "github-actions[bot]"
-          git -C pages config user.email "github-actions[bot]@users.noreply.github.com"
-          git -C pages add -A
-          if git -C pages diff --cached --quiet; then
-            echo "no changes to publish"
-          else
-            git -C pages commit -m "apt: ${{ steps.rel.outputs.tag }}"
-            git -C pages push origin gh-pages
-          fi
-          find pages -maxdepth 3 -type f | sort
+          mkdir -p site
+          cp -r dists pool site/
+          cp port/apt/index.html port/apt/chromium-sandboxed.gpg site/
+          find site -maxdepth 3 -type f | sort
+
+      - name: Configure Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: site
+
+  # Deployment runs in a protected environment, separate from the build job.
+  deploy:
+    needs: publish
+    runs-on: ubuntu-26.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
