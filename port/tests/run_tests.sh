@@ -504,6 +504,11 @@ printf '%s\n' "$out" | grep -q '^FAIL' && got=1
   && pass "[56] C-5 depcache prune suite (22 checks)" \
   || { fail "[56] C-5 depcache prune suite"; printf '%s\n' "$out" | tail -40; }
 
+# [59] Round 35: cache budget guard / auto-prune logic (real cache_prune.sh)
+python3 port/tests/cache_prune_test.py >"$WORK/cache_prune.log" 2>&1 \
+  && pass "[59] cache prune (zero-byte, superseded generations, >9GB lineage cap, build guard)" \
+  || { fail "[59] cache prune"; tail -15 "$WORK/cache_prune.log"; }
+
 # [58] Round 34 P0: device-gate census parsing unit tests (real gate_lib.sh)
 python3 port/tests/gate_parsing_test.py >"$WORK/gate_parse.log" 2>&1 \
   && pass "[58] device-gate census parsing (zygote->renderer, seccomp fallback, verdict)" \

@@ -95,23 +95,9 @@ jobs:
       actions: read
       issues: write
     steps:
-      - env:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24)
+      - name: Prune superseded cache generations + budget issue
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          bytes=$(gh api "repos/${GITHUB_REPOSITORY}/actions/cache/usage" --jq '.active_caches_size_in_bytes')
-          count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/cache/usage" --jq '.active_caches_count')
-          gb=$(( bytes / 1000000000 ))
-          echo "active caches: ${count}, ${gb} GB"
-          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label cache-budget --state open --json number --jq '.[0].number // empty')
-          if [ "$bytes" -gt 8000000000 ]; then
-            body="Cache pool is at **${gb} GB / ${count} entries** (limit 8 GB warning, 10 GB hard). Prune superseded generations (keep newest L4 + sccache + depcache)."
-            if [ -n "$open" ]; then
-              gh issue comment -R "$GITHUB_REPOSITORY" "$open" --body "$body"
-            else
-              gh issue create -R "$GITHUB_REPOSITORY" --title "[cache] pool above 8 GB (${gb} GB, ${count} entries)" --label cache-budget --body "$body"
-            fi
-          elif [ -n "$open" ]; then
-            gh issue comment -R "$GITHUB_REPOSITORY" "$open" --body "Pool back to **${gb} GB / ${count} entries** — closing."
-            gh issue close -R "$GITHUB_REPOSITORY" "$open"
-          fi
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: bash port/cache_prune.sh
