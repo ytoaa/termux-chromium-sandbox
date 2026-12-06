@@ -71,7 +71,12 @@ jobs:
         run: |
           set -euo pipefail
           export GNUPGHOME=$(mktemp -d)
-          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          # The secret is stored as single-line base64 of the ASCII-armored
+          # private key (multiline secrets proved unreliable to import).
+          printf '%s' "$APT_SIGNING_KEY" | base64 -d > key.asc
+          head -1 key.asc | grep -q '^-----BEGIN PGP PRIVATE KEY BLOCK-----$' \
+            || { echo "::error::APT_SIGNING_KEY is not a valid armored private key"; exit 1; }
+          gpg --batch --import key.asc
           key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1=="fpr"{print $10; exit}')
           [ -n "$key" ] || { echo "::error::no signing key imported"; exit 1; }
 
