@@ -8,9 +8,34 @@ Termux's `x11-packages/chromium` ships with the sandbox unusable; its own
 maintainer note (build.sh) says the seccomp-bpf path needs "lots of patches"
 and invites a PR. This project is that attempt.
 
+## Install via Termux's package manager (`pkg`)
+
+A signed APT repository is published to GitHub Pages on every release
+(`gh-pages` branch, key fingerprint `319F A678 29EC 72F8 66C1 FFE2 B165 02EA D105 DD3C`):
+
+```bash
+curl -fsSL https://ytoaa.github.io/termux-chromium-sandbox/chromium-sandboxed.gpg \
+  -o $PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg
+echo "deb [signed-by=$PREFIX/etc/apt/trusted.gpg.d/chromium-sandboxed.gpg] \
+https://ytoaa.github.io/termux-chromium-sandbox/ stable main" \
+  > $PREFIX/etc/apt/sources.list.d/chromium-sandboxed.list
+pkg up
+pkg install chromium-sandboxed     # or: pkg upgrade chromium-sandboxed
+```
+
+Releases are published with the automated gates as verification (device tests
+are optional evidence). Package identity stays separate from stock `chromium`.
+
 ## Status
 
-- **Validated baseline (Round 13, 2026-10-24): run #31 / Chromium
+
+- **Current (Round 36/37, 2026-12-06): validated baseline
+  `158.0.8127.107`** (signature `9f848a6bc2478890`, deb sha256 `0d3150de…`),
+  auto-promoted without a device-test gate; pre-release
+  `chromium-sandboxed-v158.0.8127.107` published and served through the signed
+  APT repository above. Every successful build now auto-promotes and publishes
+  a pre-release after its ledger/artifact/integrity gates.
+- **Historical validated baseline (Round 13, 2026-10-24): run #31 / Chromium
   `156.0.8078.47`** (port `403274f`, termux-packages `64e02760`, deb sha256
   `29c4080d…9395b27c`) — fully-green gated build (CI self-test 42/42 + build
   + package gates incl. R9a grep), then A/B/C/D device gates on both devices
