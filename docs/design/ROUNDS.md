@@ -1918,3 +1918,28 @@ items were applied:
 
 Device-level behaviour is unchanged; `device_gate.sh` keeps its CLI and now
 requires `gate_lib.sh` next to it.
+
+## Round 36 — approval policy: automatic promotion + pre-release publishing
+
+Maintainer decision (2026-12-06): release approval no longer waits for a manual
+device test. The automated build/port gates are the only verification that is
+executed and cited; device tests are optional evidence, never a gate.
+
+* `port/auto_promote.py` promotes the latest `BUILD_VERIFIED_CANDIDATE` from
+  `maintenance/state.json` into `validated`, appending one history entry and
+  writing an explicit note that **no device test was executed** for that
+  baseline unless it was (the note is generated truthfully by the caller).
+  Fail-closed: refuses a malformed deb sha256 or a missing signature.
+* `daily-maintenance.yml` runs the tool right after `maintenance.py apply`, so
+  every successful build updates the validated baseline without human action.
+  The engine (`maintenance.py`) still never touches `validated`; the policy lives
+  in a separate, test-covered script and the harness asserts the step exists.
+* The `Publish Pre-release` workflow is enabled: every successful build run on
+  `main` (daily maintenance or manual dispatch with publish consent) now
+  auto-publishes a pre-release after its ledger/verify gates.
+* `port/port.toml` `[port].last_validated_*` stays the human/milestone ledger;
+  the live baseline is `maintenance/state.json:validated`.
+
+Trade-off recorded: a sandbox regression can now reach a pre-release without a
+device gate. The publisher still refuses on ledger/artifact mismatch, and stable
+releases remain a separate decision.

@@ -504,6 +504,11 @@ printf '%s\n' "$out" | grep -q '^FAIL' && got=1
   && pass "[56] C-5 depcache prune suite (22 checks)" \
   || { fail "[56] C-5 depcache prune suite"; printf '%s\n' "$out" | tail -40; }
 
+# [60] Round 36: automatic validated promotion (policy: no device-test gate)
+python3 port/tests/auto_promote_test.py >"$WORK/auto_promote.log" 2>&1 \
+  && pass "[60] auto-promote (verified candidate, idempotent, fail-closed on bad sha/sig)" \
+  || { fail "[60] auto-promote"; tail -15 "$WORK/auto_promote.log"; }
+
 # [59] Round 35: cache budget guard / auto-prune logic (real cache_prune.sh)
 python3 port/tests/cache_prune_test.py >"$WORK/cache_prune.log" 2>&1 \
   && pass "[59] cache prune (zero-byte, superseded generations, >9GB lineage cap, build guard)" \
