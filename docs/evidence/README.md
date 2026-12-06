@@ -12,6 +12,7 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R34-CLEANUP.md](reports/REPORT-R34-CLEANUP.md) | branch/PR/issue/cache cleanup execution |
 | [reports/REPORT-R34-MAINTAINABILITY.md](reports/REPORT-R34-MAINTAINABILITY.md) | maintainability audit and P0 application |
 | [reports/REPORT-R34-SOAK.md](reports/REPORT-R34-SOAK.md) | 60-minute device soak (stability, timers, canvas) |
+| [reports/REPORT-R35-DEVICE-158.md](reports/REPORT-R35-DEVICE-158.md) | testbed validation of 158.0.8127.107 (install, gates, 2-min GUI smoke) |
 
 ## Latest state snapshot (as of Round 35)
 
@@ -32,6 +33,11 @@ the repository is self-explanatory without that workspace.
 * Open PR 0, open issue 1 (#12 operational tracker), **remote branches 2**:
   `main` (code, protected) and `maintenance-state` (bot-owned pipeline state).
   `r12-artifacts` was archived as tag `r34-archive/r12-artifacts-e70801a`.
+* **158.0.8127.107 device-tested on 2026-12-06**: dpkg install PASS,
+  device_gate PASS, bpf_evidence PASS (P2 proxy), 2-minute GUI smoke
+  566 → 3,610 frames (~30 fps), 0 crash lines. See
+  [reports/REPORT-R35-DEVICE-158.md](reports/REPORT-R35-DEVICE-158.md).
 * Known limits: the Android 13 testbed kernel hides `Seccomp_filters`, so device
-  gating uses the documented presence+mode proxy; the 158 deb is not yet
-  device-tested.
+  gating uses the documented presence+mode proxy; the filter-count census and
+  P2b causality remain deferred to the main device (kernel ≥ 6.1). Release
+  promotion is still a human decision (validated baseline 156.0.8078.47-4).
