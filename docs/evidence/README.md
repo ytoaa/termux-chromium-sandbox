@@ -13,16 +13,25 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R34-MAINTAINABILITY.md](reports/REPORT-R34-MAINTAINABILITY.md) | maintainability audit and P0 application |
 | [reports/REPORT-R34-SOAK.md](reports/REPORT-R34-SOAK.md) | 60-minute device soak (stability, timers, canvas) |
 
-## Latest state snapshot (as of Round 34)
+## Latest state snapshot (as of Round 35)
 
-* `main` = `76b0bda` (P0+P1 maintainability), branch protection requires `selftest`.
-* Latest GREEN producer build: `43760242491` (157.0.8103.50, RC=0, gates PASS,
-  artifact 160,998,876 B), run before the docs split.
-* Cache pool: 3 layers kept (L4 + sccache + depcache), ~3.85 GB at last audit.
-* Cache warm/budget workflow: `.github/workflows/cache-warm.yml` (probe + 8 GB guard).
+* `main` = `c22be78`, branch protection requires `selftest`.
+* Latest GREEN producer build: **158.0.8127.107** (run `47241534867`,
+  `SCCACHE_PROFILE_BUILD_RC=0`, `PORT GATES PASS`); state records it as
+  BUILD_VERIFIED_CANDIDATE. Release baseline (`validated`) is still
+  `156.0.8078.47-4` — promotion is a separate, human-approved step.
+* Daily Maintenance: 8 consecutive successes; recent runs decide
+  `skip / identical-inputs-already-built` because the current upstream version
+  is already built.
+* Cache warm producer: `warm=yes` on 2026-12-05 (producer age 473 h) built
+  158.0.8127.107 successfully — the previously unverified build path is now
+  validated. `download-artifact` v7 validated in run `47241534867`.
+* Cache pool: **5 entries / 5.35 GB** (newest sccache + two L4/depcache pins).
+  `port/cache_prune.sh` now auto-prunes superseded generations and closes the
+  `cache-budget` issue below 8 GB (ran and closed #46 in run `47623781956`).
 * Open PR 0, open issue 1 (#12 operational tracker), **remote branches 2**:
   `main` (code, protected) and `maintenance-state` (bot-owned pipeline state).
-  `r12-artifacts` was archived as tag `r34-archive/r12-artifacts-e70801a` and deleted;
-  its run-40616244636 evidence stays reachable from that tag.
-* Known limits: testbed kernel hides `Seccomp_filters` (proxy criteria);
-  `download-artifact` v7 validation pending the next daily run.
+  `r12-artifacts` was archived as tag `r34-archive/r12-artifacts-e70801a`.
+* Known limits: the Android 13 testbed kernel hides `Seccomp_filters`, so device
+  gating uses the documented presence+mode proxy; the 158 deb is not yet
+  device-tested.

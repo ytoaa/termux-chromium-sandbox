@@ -168,3 +168,12 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - `r12-artifacts`(e70801a): archive tag `r34-archive/r12-artifacts-e70801a`로 동결 → 브랜치 삭제. tag에서 run-40616244636(빌드 로그·deb 파트·MANIFEST·publish-intent) 조회 가능 확인.
 - 원격 브랜치 **2개**: `main`(보호됨), `maintenance-state`(파이프라인 상태 채널 — 삭제 금지).
 - 로컬 브랜치 main만, 열린 PR 0.
+
+## 23. R35 유지보수 상태 (2026-12-06 기준)
+- 브랜치 2개(main c22be78, maintenance-state), PR 0, 이슈 #12만.
+- daily-maintenance 8연속 성공, 최근 결정 skip/identical-inputs-already-built.
+- 최신 GREEN 빌드: 158.0.8127.107 (run 47241534867, RC=0, PORT GATES PASS) → state BUILD_VERIFIED_CANDIDATE. validated는 156.0.8078.47-4 유지.
+- cache-warm build 경로 실증: 2026-12-05 warm=yes(age 473h)로 158.0.8127.107 빌드 성공. download-artifact v7는 run 47241534867에서 검증.
+- 캐시: 수동 프룬 13.9GB/11 → 5.35GB/5, port/cache_prune.sh 자동 프룬 도입(실 CI run 47623781956에서 동작 확인, #46 자동 close).
+- 스테일 이슈 #47(158.0.8127.36 blocked) → 158.0.8127.107 성공으로 대체되어 close.
+- 미검증: 158 deb 기기 매트릭스.
