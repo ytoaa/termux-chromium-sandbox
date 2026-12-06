@@ -186,3 +186,11 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - bpf_evidence PASS: P0 ok, P2 렌더러 x9/Seccomp=2/nnp=1, broker-inodes=9, activated=7, crash 0, P2b NOTE(필터 수 미노출).
 - GUI 스모크: t=20s 566프레임 → t=120s 3,610프레임(Δ3044 ≈ 30.4fps), vis=visible, crash 0. 패키지 제거 후 크롬 프로세스 0.
 - 한계: Seccomp_filters census/P2b는 메인 기기(kernel≥6.1)로 유보. 검증 기준(validated)은 156.0.8078.47-4 유지.
+
+## 25. R36 승인 정책 변경 + 158 자동 승격/배포 (2026-12-06)
+- 정책: 릴리스 승인에 기기 테스트 필수 아님. 자동 빌드/포트 게이트만 검증으로 기록.
+- port/auto_promote.py + daily-maintenance 단계 추가, harness [60] (5 tests), [s17] 재정의. 전체 72 checks PASS.
+- 158 승격: state.validated=158.0.8127.107 sig 9f848a6b… ci 47241534867 deb 0d3150de…, note에 기기 테스트는 선택 증거임을 명시.
+- Publisher 활성화: disabled_manually → active. stale secret TCS_RELEASE_WORKFLOWS_TOKEN(2026-10-26 이후 무효, 401) 삭제 → github.token으로 배포.
+- 배포: chromium-sandboxed-v158.0.8127.107 pre-release (2026-12-06T09:54:21Z), deb sha256 0d3150de… (R35 기기 검증 산출물과 동일), SHA256SUMS/build-manifest 포함.
+- 함정 기록: 빌드 run 재실행은 해당 run의 아티팩트를 대체/삭제하므로 publisher 트리거용 재실행 금지. publish는 publish=true 새 빌드(run 47628596279)로 수행.
