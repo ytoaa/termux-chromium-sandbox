@@ -177,3 +177,12 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - 캐시: 수동 프룬 13.9GB/11 → 5.35GB/5, port/cache_prune.sh 자동 프룬 도입(실 CI run 47623781956에서 동작 확인, #46 자동 close).
 - 스테일 이슈 #47(158.0.8127.36 blocked) → 158.0.8127.107 성공으로 대체되어 close.
 - 미검증: 158 deb 기기 매트릭스.
+
+## 24. R35 158 기기 검증 (테스트베드, 2026-12-06)
+- 대상: run 47241534867 deb 158.0.8127.107, sha256 0d3150de… (state와 일치).
+- 사전: 원격 게이트 스크립트를 main 기준으로 동기화(gate_lib 포함, 해시 확인).
+- 설치: dpkg -i PASS → ii chromium-sandboxed 158.0.8127.107.
+- device_gate PASS: 렌더러 x1 alive, Seccomp=2, CRASHING 0, 코덱 5/5.
+- bpf_evidence PASS: P0 ok, P2 렌더러 x9/Seccomp=2/nnp=1, broker-inodes=9, activated=7, crash 0, P2b NOTE(필터 수 미노출).
+- GUI 스모크: t=20s 566프레임 → t=120s 3,610프레임(Δ3044 ≈ 30.4fps), vis=visible, crash 0. 패키지 제거 후 크롬 프로세스 0.
+- 한계: Seccomp_filters census/P2b는 메인 기기(kernel≥6.1)로 유보. 검증 기준(validated)은 156.0.8078.47-4 유지.
