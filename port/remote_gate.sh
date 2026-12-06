@@ -5,14 +5,18 @@
 # apt/dpkg install path there.
 #
 # usage: remote_gate.sh <run-id> [run-id ...]
-# env:   RG_HOST RG_PORT RG_USER RG_KEY   (defaults filled from ~/.ssh config)
+# env:   RG_HOST RG_PORT RG_USER RG_KEY   (all REQUIRED; never stored in repo)
+#        DBUS_SESSION_BUS_ADDRESS        (optional; gh's keyring lookup needs it
+#                                         on some hosts — export your local value)
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); root=$here/..
-RG_HOST=${RG_HOST:-100.64.1.44}; RG_PORT=${RG_PORT:-8022}
-RG_USER=${RG_USER:-u0_a356}; RG_KEY=${RG_KEY:-$root/../.remote-test/rk}
+: "${RG_HOST:?RG_HOST must be set (testbed host)}"
+: "${RG_PORT:?RG_PORT must be set (testbed SSH port)}"
+: "${RG_USER:?RG_USER must be set (testbed user)}"
+: "${RG_KEY:?RG_KEY must be set (private key path, keep it outside the repo)}"
 SSH="ssh -p $RG_PORT -o BatchMode=yes -o ConnectTimeout=10 -i $RG_KEY $RG_USER@$RG_HOST"
 RCP="scp -q -P $RG_PORT -i $RG_KEY"
-export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=/data/data/com.termux/files/usr/tmp/dbus-CUeiMF9cgm,guid=b12d808478a303cda4bfa6b16ad5cd79}
+export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-}
 [ -f "$RG_KEY" ] || { echo "no key at $RG_KEY"; exit 2; }
 $SSH true || { echo "remote unreachable"; exit 2; }
 

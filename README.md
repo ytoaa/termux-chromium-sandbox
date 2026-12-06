@@ -59,7 +59,28 @@ its dependencies (`pkg install x11-repo` first), then `dpkg -i <deb>`.
 Releases are published with the automated gates as verification (device tests
 are optional evidence). Only `aarch64` Termux is supported.
 
+## License
+
+Released under the **BSD 3-Clause License** — see [LICENSE](LICENSE).
+Chromium source snippets and test fixtures under `port/` remain under
+Chromium's BSD 3-Clause license, and the Termux packaging/recipes remain under
+their upstream terms; those notices are retained.
+
+## Security and privacy
+
+* **No credentials or private keys are stored in this repository.** The APT
+  signing key's private half exists only as the GitHub Actions secret
+  `APT_SIGNING_KEY`; only the public key is published on the site.
+* Testbed coordinates (host/port/user/key path) and the session D-Bus address
+  are **not** part of the repo: `port/remote_gate.sh` requires `RG_HOST`,
+  `RG_PORT`, `RG_USER`, `RG_KEY` from the environment and keeps your key outside
+  the tree (`.remote-test/` is gitignored).
+* Commit authors use GitHub `noreply` addresses.
+* Please report security issues privately via GitHub Security Advisories
+  (Security → Advisories) rather than a public issue.
+
 ## Status
+
 
 
 - **Current (Round 36/37, 2026-12-06): validated baseline

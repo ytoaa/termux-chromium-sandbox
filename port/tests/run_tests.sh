@@ -504,6 +504,14 @@ printf '%s\n' "$out" | grep -q '^FAIL' && got=1
   && pass "[56] C-5 depcache prune suite (22 checks)" \
   || { fail "[56] C-5 depcache prune suite"; printf '%s\n' "$out" | tail -40; }
 
+# [61] Round 38: remote gate takes coordinates only from the environment
+if grep -q ': "${RG_HOST:?' port/remote_gate.sh \
+   && ! grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}|RG_(HOST|PORT|USER|KEY)=\$\{RG_[A-Z]+:-' port/remote_gate.sh; then
+  pass "[61] remote_gate requires RG_* env (no testbed coordinates in repo)"
+else
+  fail "[61] remote_gate requires RG_* env (no testbed coordinates in repo)"
+fi
+
 # [60] Round 36: automatic validated promotion (policy: no device-test gate)
 python3 port/tests/auto_promote_test.py >"$WORK/auto_promote.log" 2>&1 \
   && pass "[60] auto-promote (verified candidate, idempotent, fail-closed on bad sha/sig)" \
