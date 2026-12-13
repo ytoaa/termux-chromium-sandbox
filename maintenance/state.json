@@ -315,6 +315,29 @@
    "termux_sha": "ca3b001a5d9485eb122fc4c7fee251abd90ca3b4",
    "upstream_version": "158.0.8127.107",
    "validated": false
+  },
+  {
+   "artifact": "build-49116447493",
+   "artifact_verified": false,
+   "ci_run": 49116447493,
+   "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/49116447493",
+   "deb_sha256": "ac28bafe94a4f0b1958256bff492605e1db06e8c8868b63e015f698d68eaca42",
+   "deb_version": "159.0.8154.58",
+   "host_sha": "cddaa20591eb0bbb",
+   "is_revision": false,
+   "package_version": "159.0.8154.58",
+   "pkg_revision_env": "",
+   "port_sha": "a32d4dd57bd2709e",
+   "recipe_sha": "6dde4718972734dd",
+   "recorded_at": "2026-12-13T13:38:06Z",
+   "revision": 1,
+   "signature": "c0e778dd03ab56cf",
+   "signature_schema": 2,
+   "status": "BUILD_VERIFIED_CANDIDATE",
+   "termux_ref": "cc275542865a5d577339c2b937d86d2a15b7861e",
+   "termux_sha": "cc275542865a5d577339c2b937d86d2a15b7861e",
+   "upstream_version": "159.0.8154.58",
+   "validated": false
   }
  ],
  "history": [
@@ -397,41 +420,49 @@
   {
    "at": "2026-12-06T08:35:00Z",
    "auto_promotion": "158.0.8127.107 sig=9f848a6bc2478890"
+  },
+  {
+   "at": "2026-12-13T13:38:06Z",
+   "success": "159.0.8154.58 sig=c0e778dd03ab56cf"
+  },
+  {
+   "at": "2026-12-13T17:20:13Z",
+   "auto_promotion": "159.0.8154.58 sig=c0e778dd03ab56cf"
   }
  ],
  "last_successful_build": {
-  "artifact": "build-47241534867",
+  "artifact": "build-49116447493",
   "artifact_verified": false,
-  "ci_run": 47241534867,
-  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/47241534867",
-  "deb_sha256": "0d3150debcb80b01fb2de4ff7c9af41a906453cd1204487a5d178fe9955328ee",
-  "deb_version": "158.0.8127.107",
-  "host_sha": "05290a491f85c5b4",
+  "ci_run": 49116447493,
+  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/49116447493",
+  "deb_sha256": "ac28bafe94a4f0b1958256bff492605e1db06e8c8868b63e015f698d68eaca42",
+  "deb_version": "159.0.8154.58",
+  "host_sha": "cddaa20591eb0bbb",
   "is_revision": false,
-  "package_version": "158.0.8127.107",
+  "package_version": "159.0.8154.58",
   "pkg_revision_env": "",
   "port_sha": "a32d4dd57bd2709e",
-  "recipe_sha": "b65d6a13714d9fe9",
-  "recorded_at": "2026-12-04T01:14:34Z",
+  "recipe_sha": "6dde4718972734dd",
+  "recorded_at": "2026-12-13T13:38:06Z",
   "revision": 1,
-  "signature": "9f848a6bc2478890",
+  "signature": "c0e778dd03ab56cf",
   "signature_schema": 2,
   "status": "BUILD_VERIFIED_CANDIDATE",
-  "termux_ref": "ca3b001a5d9485eb122fc4c7fee251abd90ca3b4",
-  "termux_sha": "ca3b001a5d9485eb122fc4c7fee251abd90ca3b4",
-  "upstream_version": "158.0.8127.107",
+  "termux_ref": "cc275542865a5d577339c2b937d86d2a15b7861e",
+  "termux_sha": "cc275542865a5d577339c2b937d86d2a15b7861e",
+  "upstream_version": "159.0.8154.58",
   "validated": false
  },
  "validated": {
-  "build_signature": "9f848a6bc2478890",
-  "ci_run": 47241534867,
-  "deb_sha256": "0d3150debcb80b01fb2de4ff7c9af41a906453cd1204487a5d178fe9955328ee",
-  "deb_version": "158.0.8127.107",
-  "note": "AUTO-PROMOTED 2026-12-06 by maintainer approval (policy: approval without mandatory device test). Executed verification: automated build/port gates (run 47241534867, RC=0). Device gate + 2-min GUI smoke were ALSO executed for this baseline (REPORT-R35-DEVICE-158) but are optional evidence, not a release gate.",
+  "build_signature": "c0e778dd03ab56cf",
+  "ci_run": 49116447493,
+  "deb_sha256": "ac28bafe94a4f0b1958256bff492605e1db06e8c8868b63e015f698d68eaca42",
+  "deb_version": "159.0.8154.58",
+  "note": "AUTO-PROMOTED 2026-12-13T17:20:13Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
   "port_sha": "a32d4dd57bd2709e",
   "port_version": "0.1.0",
-  "promoted_at": "2026-12-06T08:35:00Z",
-  "termux_sha": "ca3b001a5d9485eb122fc4c7fee251abd90ca3b4",
-  "upstream_version": "158.0.8127.107"
+  "promoted_at": "2026-12-13T17:20:13Z",
+  "termux_sha": "cc275542865a5d577339c2b937d86d2a15b7861e",
+  "upstream_version": "159.0.8154.58"
  }
 }
