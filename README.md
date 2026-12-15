@@ -82,6 +82,10 @@ their upstream terms; those notices are retained.
   `RG_PORT`, `RG_USER`, `RG_KEY` from the environment and keeps your key outside
   the tree (`.remote-test/` is gitignored). The dedicated testbed was retired on
   2026-12-16; the script remains optional tooling.
+* **Device serial numbers are not recorded in the repository**; audit records
+  reference only platform/kernel versions. One generic device model name remains
+  in the pinned `port/port.toml` device-gate audit string (not a unique
+  identifier; changing that file would rotate the port-input hash/signature).
 * Commit authors use GitHub `noreply` addresses.
 * Please report security issues privately via GitHub Security Advisories
   (Security → Advisories) rather than a public issue.

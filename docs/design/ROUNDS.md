@@ -1523,7 +1523,7 @@ overall FAILURE (Save sccache/Upload/Post, node24 infra), NOT "all green"
 — the full-green proof for the R12 code line is the stacked-branch runs
 (40729241856/40745613135/40757904721 + C3 40903720830).
 
-Device spot (Phase D, MAIN SM-F956N Android17 6.1.162, this round):
+Device spot (Phase D, MAIN Android17 6.1.162, this round):
 C3 artifact deb 93ad9894... payload diff -r == candidate-verified
 07ee85eb tree (0 differences; chrome 2f488177 == Build-ID ad45cce0 era
 binary) -> device evidence transfers; r12_spot.sh V40x10 + VS(strace)x3:
@@ -2006,3 +2006,40 @@ manual dispatches.
   longer part of the routine; verification is the automated build/port gates.
   158.0.8127.107 was the last device-tested baseline; `port/remote_gate.sh`
   remains optional tooling only.
+
+## Round 40 — privacy audit: device serial/model redaction; maintenance-state cleaned
+
+Repository-wide sensitive-content audit (2026-12-16) requested by the
+maintainer: scan HEAD, all refs/tags/PR refs, full history, commit/tag messages,
+issues/PRs, release manifests, and GitHub settings.
+
+* **No tokens, credentials or private-key bodies** were found. The APT signing
+  key (armored and base64 forms) and the testbed SSH key body have zero matches
+  in all history. Two scanner hits were investigated and cleared: the
+  `BEGIN PGP PRIVATE KEY BLOCK` literal is only a header check in
+  `publish-apt.yml`; `password=` matches in an old build log (tag
+  `r34-archive/r12-artifacts-e70801a`) are Chromium `password_manager` target
+  paths.
+* **Device serial redacted**: `docs/evidence/EVIDENCE-LEDGER.md` §6 carried a
+  testbed serial number (introduced by `67525cd`). Removed, along with device
+  model names in `EVIDENCE-LEDGER.md`, `ROUNDS.md`, `REPORT-R34-SOAK.md`, and
+  `REPORT-R35-DEVICE-158.md`; records now use platform/kernel only. README
+  Security and privacy states device serials are not recorded. One generic
+  model name remains in the T15-pinned `port/port.toml` device-gate string
+  (not a unique identifier; editing port.toml would break the byte-pin and
+  rotate the semantic signature/cache base).
+* **maintenance-state branch cleaned**: its tip was an old main snapshot with
+  52 stale files, including the pre-redaction `port/remote_gate.sh` (testbed
+  coordinates). Commit `770df60` leaves only `maintenance/state.json`; its blob
+  is unchanged (`08543581…`, 15,064 B) and the validated baseline
+  159.0.8154.58 is intact. Daily maintenance and the publisher only read that
+  file.
+* **Residual, recorded honestly**: history (`025d272`…`0756e31` for coordinates,
+  `67525cd` onward for the serial), release tags v158/v159, archived
+  `r34-archive/*` tags, and GitHub `refs/pull/*` refs still carry the old
+  trees/history. A full purge would require rewriting history and force-pushing
+  tags, breaking SHAs/release provenance, and PR refs would remain; not done
+  for non-credential identifiers. The testbed is retired.
+* No personal email (GitHub noreply + upstream contacts + placeholders only),
+  no MAC/UUID/phone/IMEI/Android-ID, no username-bearing local paths in HEAD.
+* Report: `docs/evidence/reports/REPORT-R40-PRIVACY.md`.

@@ -1,7 +1,7 @@
 # R35 — testbed validation of chromium-sandboxed 158.0.8127.107
 
 Executed 2026-12-06 16:55–17:03 KST on the dedicated remote Termux testbed
-(SM-G981N, aarch64, Android 13; clean install path, product launcher).
+(aarch64, Android 13; clean install path, product launcher).
 Build: run `47241534867` (main `8d37efa`), RC=0, `PORT GATES PASS`.
 Deb: `chromium-sandboxed_158.0.8127.107_aarch64.deb`, 164,308,356 B,
 `sha256 0d3150debcb80b01fb2de4ff7c9af41a906453cd1204487a5d178fe9955328ee`

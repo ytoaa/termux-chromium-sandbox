@@ -43,8 +43,8 @@ PR#27 base 경위: 생성 시 `--base perf/ci-source-cache` 지정 → #26이 he
 하네스: `scratch-srccache/f6-run-tests-3/4/5.log` **62 suites RC=0**(5차=최종 HEAD), 실패이력 `f6-run-tests-1.log`(8 FAIL, 수정 전 원본 보존), `audit-run-tests-full3.log`(61/#26). 스위트 원문 산출: [54] 30/30(양 환경분기), [53] 22, 캐시 78, R12 19, bpf selftest.
 
 ## 6. 기기
-- MAIN(SM-F956N, A17/6.1.162): 설치 `-4`·프로필·캐시 무접촉 재확인. **승계 성립**(§7).
-- TESTBED(SM-G981N, A13/4.19.113) — **2026-10-31 00:00~00:4x KST 접속 검증 실행** (경로: SSH `[SSH subsystem — 접속정보 비노출, port/remote_gate.sh 기본값 참조]` key 개인키(비노출) — 무선 adb가 아닌 기존 subsystem, remote_gate.sh 설계). 기기 시리얼 R3CX705062H(adb known_hosts 잔존).
+- MAIN(A17/6.1.162): 설치 `-4`·프로필·캐시 무접촉 재확인. **승계 성립**(§7).
+- TESTBED(A13/4.19.113) — **2026-10-31 00:00~00:4x KST 접속 검증 실행** (경로: SSH `[SSH subsystem — 접속정보 비노출; 현재 port/remote_gate.sh는 RG_* 환경변수만 사용]` key 개인키(비노출) — 무선 adb가 아닌 기존 subsystem, remote_gate.sh 설계). 기기 식별자(모델/시리얼)는 저장소에 기록하지 않음.
   실행 결과 (로그 `testbed/01..16-*.log`):
   · 기준선: `chromium-sandboxed -2`(pre-F6) 설치+stock 경로 12개 소유 실측, stock chromium absent→합성 stock 패키지(chromium 155.0.8059.79-1, 실레시피 경로형태)로 대조 환경 구성.
   · **-13 공존 설치 성공(무 --force)**: `ii chromium`+`ii chromium-sandboxed 156.0.8078.47-13` (`03`), stock 7파일 sha/mtime 불변 (`04`+`15`=7/7 매치), sandboxed의 stock 소유 **NONE** (`04`).
@@ -211,3 +211,13 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - 멱등성 실증: 같은 재실행(attempt 3) → APT run 49612713854: freshness check success 후 build/sign/Configure/upload 모두 skip, deploy job skip, 사이트는 159 그대로.
 - 로컬 apt 검증(격리 dir, 시스템 소스 무변경): apt-get update가 InRelease[733B]+Packages[297B] 오류 없이 수신, apt-cache policy Candidate 159.0.8154.58 (500), apt-get -s install 시 chromium-sandboxed 159.0.8154.58 해석.
 - 테스트베드 은퇴(사용자 결정 2026-12-16): 앞으로 기기 테스트는 수행하지 않음. 검증은 자동 빌드/포트 게이트만. 마지막 기기 검증 기준은 158.0.8127.107. remote_gate.sh는 선택 도구로 유지(좌표 env).
+
+## 28. R40 저장소 민감정보 감사 + 정리 (2026-12-16)
+- 범위: HEAD 132개 파일, 전체 refs(2 heads, 31 tags, 51 PR refs), 358 커밋 전체 히스토리, 커밋/태그 메시지, 이슈·PR 64건+코멘트 61건, 릴리스 자산/본문, GitHub 설정(시크릿 이름·변수·환경·배포키·웹훅·협업자).
+- 토큰/자격증명/개인키: **없음**. APT 서명키(armored·base64)와 테스트베드 SSH 키 본문은 전 히스토리 0회. publish-apt.yml의 `BEGIN PGP PRIVATE KEY BLOCK` 문자열은 헤더 검증 리터럴, 구 빌드로그의 `password=` 매치는 Chromium `password_manager` 타깃 경로(오탐).
+- 기기 시리얼: `docs/evidence/EVIDENCE-LEDGER.md` §6에 존재(67525cd 도입) → 이번 PR에서 삭제. 모델명도 EVIDENCE-LEDGER/ROUNDS/REPORT-R34-SOAK/REPORT-R35-DEVICE-158에서 제거(플랫폼/커널만 표기). port.toml의 T15 고정 device_gate 문자열에 모델명 1건 잔존(비고유 식별자; T15 바이트 핀/서명 회전 때문에 유지, 별도 결정 사항).
+- 테스트베드 좌표(호스트/사용자/D-Bus): main에서는 0756e31로 제거됨. maintenance-state 브랜치 tip이 구 main 스냅샷 52개 파일(구 remote_gate.sh 포함)을 갖고 있던 것을 770df60에서 `maintenance/state.json`만 남기도록 정리(state blob 08543581… 불변, 159.0.8154.58 유지).
+- 잔존: 히스토리(좌표 025d272…, 시리얼 67525cd 이후), 릴리스 태그 v158/v159, 아카이브 태그 r34-archive/*(좌표 28개/시리얼 7개), GitHub PR refs 51개(좌표 48/시리얼 18)는 구 트리/히스토리 보유. 비자격증명 식별자이고 테스트베드 은퇴 상태라 히스토리 재작성은 하지 않음(문서화).
+- 개인 이메일/전화/MAC/UUID/IMEI/AndroidID 없음(작성자·커미터는 GitHub noreply, 업스트림 연락처, placeholder뿐). HEAD IPv4는 문서/테스트값·버전 문자열뿐. 홈 경로는 표준 Termux 경로(사용자명 없음).
+- GitHub: 시크릿 APT_SIGNING_KEY 1개(값 비공개), 변수 0, 배포키 0, 웹훅 0, 협업자 owner 1, 환경 github-pages. TCS_RELEASE_WORKFLOWS_TOKEN은 참조만 되고 미설정(fail-closed).
+- 보고서: docs/evidence/reports/REPORT-R40-PRIVACY.md.
