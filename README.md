@@ -39,13 +39,24 @@ https://ytoaa.github.io/termux-chromium-sandbox/ stable main" \
 pkg update
 pkg install chromium-sandboxed
 pkg upgrade chromium-sandboxed      # when a new release is published
+pkg up                              # = apt update + full upgrade of all packages
 ```
+The repository and key are **per device**: run §2 once on each device. Without
+it, `pkg up` only sees the installed version in dpkg status and never offers a
+`chromium-sandboxed` update (`apt-cache policy chromium-sandboxed` shows only
+`100 /var/lib/dpkg/status`). With §2 applied, the policy shows a `500` line from
+`https://ytoaa.github.io/termux-chromium-sandbox` and `pkg upgrade`/`pkg up`
+updates it.
+
 The repository is refreshed automatically after every pre-release: the
 `Publish APT repository` workflow is triggered by the publisher's `workflow_run`
-(GitHub suppresses `release: published` events raised by `GITHUB_TOKEN`) and
-skips work when the live site already serves that release's deb (Version +
-SHA256 match). It is deployed to GitHub Pages from an Actions artifact; the
-latest release is served (newest 3 versions retained).
+(GitHub suppresses `release: published` events raised by `GITHUB_TOKEN`). It
+regenerates the `Packages` index from the deb control (including the apt
+`VersionHash` fields `Installed-Size`/`Depends`/…) and deploys only when the
+generated index differs from the live site byte-for-byte, so a new deb or a
+metadata fix deploys and a no-op run skips Pages build/deploy. It is deployed to
+GitHub Pages from an Actions artifact; the latest release is served (newest 3
+versions retained).
 
 ### 4. Run (X11)
 ```bash
