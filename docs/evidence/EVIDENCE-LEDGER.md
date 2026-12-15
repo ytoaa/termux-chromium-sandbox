@@ -202,3 +202,12 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - 자동화: publish-apt.yml이 release published마다 재배포 → 자동 pre-release와 연동.
 - 테스트베드 실검증: pkg update(InRelease 서명 검증) → apt-cache policy Candidate 158.0.8127.107 → pkg install(164MB, 13MB/s) → --version Chromium 158.0.8127.107 → bpf_evidence PASS(렌더러 x9, Seccomp=2, nnp=1, broker-inodes=9, activated=7, crash 0).
 - 참고: raw chrome 바이너리로 bpf_evidence를 돌리면 shield 미적용으로 /proc/self/stat EPERM 루프(354 activations, broker FAIL) — 제품 래퍼 경로만 유효.
+
+## 27. R39 APT 자동 동기화 수정 + 테스트베드 은퇴 (2026-12-15/16)
+- 12/15 점검에서 발견: validated=159.0.8154.58인데 APT 사이트는 158.0.8127.107. 원인: Publish Pre-release가 GITHUB_TOKEN으로 release를 생성 → GitHub이 GITHUB_TOKEN발 release:published 이벤트를 억제 → publish-apt는 12/6 수동 dispatch에서만 실행됨.
+- 수정(PR #63, main f9c1c25): publish-apt.yml에 workflow_run(Publish Pre-release, completed) 트리거 추가(성공+default branch에서만 publish job 실행), apt_should_publish.sh로 사이트 신선도 검사(Version+SHA256 일치 시 skip, 미도달/불일치 시 publish — fail-safe), deploy는 publish 성공+비skip일 때만 실행. release:published(수동 릴리스)와 workflow_dispatch 유지, 트리거 사이클 없음.
+- 추가로 12/6 누락 커밋 0685ab4 반영: port.toml 노트 제거(바이트 핀 bae5316 복원, T15), publisher-regression fetch-depth:0(T15가 CI에서 실제 실행). CI selftest 49611971954 success(fetch-depth 0 로그 확인; [52] 81 checks, [61], [62] PASS). 로컬 하네스 74 checks PASS / RC=0.
+- 자동 경로 실증: 12/14 no-op Publish Pre-release(49310310946) 재실행(attempt 2 success) → workflow_run으로 APT run 49612337397 자동 시작(4초 후) → publish+deploy 성공. 사이트 Packages=159.0.8154.58 (SHA256 ac28bafe…, Filename …_159.0.8154.58_aarch64.deb, Size 163512892; deb URL HTTP 200), InRelease Date 2026-12-15T18:14:25Z, gpg로 InRelease·Release.gpg Good signature(키 319FA678…DD3C), Packages sha 8ebd67…가 Release와 일치.
+- 멱등성 실증: 같은 재실행(attempt 3) → APT run 49612713854: freshness check success 후 build/sign/Configure/upload 모두 skip, deploy job skip, 사이트는 159 그대로.
+- 로컬 apt 검증(격리 dir, 시스템 소스 무변경): apt-get update가 InRelease[733B]+Packages[297B] 오류 없이 수신, apt-cache policy Candidate 159.0.8154.58 (500), apt-get -s install 시 chromium-sandboxed 159.0.8154.58 해석.
+- 테스트베드 은퇴(사용자 결정 2026-12-16): 앞으로 기기 테스트는 수행하지 않음. 검증은 자동 빌드/포트 게이트만. 마지막 기기 검증 기준은 158.0.8127.107. remote_gate.sh는 선택 도구로 유지(좌표 env).
