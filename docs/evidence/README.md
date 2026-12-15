@@ -16,6 +16,7 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R36-AUTOAPPROVE.md](reports/REPORT-R36-AUTOAPPROVE.md) | policy change (approval without device-test gate), auto-promotion, first auto-published pre-release |
 | [reports/REPORT-R37-APT.md](reports/REPORT-R37-APT.md) | signed APT repo on GitHub Pages; `pkg install` verified on the testbed |
 | [reports/REPORT-R39-APT-SYNC.md](reports/REPORT-R39-APT-SYNC.md) | APT auto-sync via `workflow_run` + idempotent skip; automatic path verified; testbed retired |
+| [reports/REPORT-R40-PRIVACY.md](reports/REPORT-R40-PRIVACY.md) | sensitive-content audit: no tokens/keys; device serial/model redacted; maintenance-state branch cleaned |
 
 ## Latest state snapshot (as of Round 39, 2026-12-16)
 
@@ -50,6 +51,13 @@ the repository is self-explanatory without that workspace.
   ([REPORT-R35-DEVICE-158.md](reports/REPORT-R35-DEVICE-158.md), optional
   evidence, never a gate); `port/remote_gate.sh` stays optional tooling with
   coordinates only via `RG_*` env.
+* **Privacy audit (2026-12-16, Round 40)**: no tokens/credentials/private-key
+  bodies in HEAD, refs, history, messages, issues/PRs, releases or GitHub
+  settings. A device serial and model names in docs were redacted; the
+  `maintenance-state` branch tip was cleaned to only `maintenance/state.json`
+  (blob unchanged). Residual old serial/coordinates remain in history, older
+  release/archive tags and GitHub PR refs (non-credential; testbed retired).
+  One generic model name stays in the T15-pinned `port/port.toml` audit string.
 * Known limits: historical-commit release targets require a
   `TCS_RELEASE_WORKFLOWS_TOKEN` secret (the stale one was deleted on
   2026-12-06); the 12/12 cold cache-warm build hit the 240-minute guard
