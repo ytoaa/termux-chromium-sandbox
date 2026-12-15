@@ -260,11 +260,17 @@ if "ii" in ii.stdout:
                                                     "/share/metainfo/chromium.appdata.xml"))
                     or re.search(r"/share/icons/hicolor/\d+x\d+/apps/chromium\.png$", f)]
     isolated_claims = [f for f in files if "chromium-sandboxed." in f and "/share/" in f]
-    ok("C2b installed pre-F6 artifact owns the stock paths F6 removes (conflict surface pinned)",
-       len(stock_claims) >= 4 and not isolated_claims,
-       f"claims={len(stock_claims)} isolated={isolated_claims[:2]}")
+    # The device may carry either a pre-F6 tree (stock paths claimed, nothing
+    # isolated) or a post-F6 tree (stock paths gone, isolated paths present —
+    # e.g. after `pkg upgrade chromium-sandboxed` to 159). A mixture is a
+    # packaging regression; only these two exact shapes are pinned.
+    pre_f6 = len(stock_claims) >= 4 and not isolated_claims
+    post_f6 = not stock_claims and len(isolated_claims) >= 2
+    ok("C2b installed tree is exactly one F6 packaging shape (pre-F6 stock claims XOR post-F6 isolated-only)",
+       pre_f6 or post_f6,
+       f"stock={len(stock_claims)} isolated={isolated_claims[:2]}")
 else:
-    ok("C2b installed-tree check skipped (no -4 package on this runner)", True)
+    ok("C2b installed-tree check skipped (no installed chromium-sandboxed on this runner)", True)
 
 # ---------------- D: cached-DEB reuse chain ----------------
 # ---------------- A6: launcher BEHAVIOR (real sh execution) ----------------

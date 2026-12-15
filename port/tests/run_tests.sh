@@ -512,14 +512,23 @@ else
   fail "[61] remote_gate requires RG_* env (no testbed coordinates in repo)"
 fi
 
-# [62] Round 39: APT publish automation triggers on the publisher's workflow_run
+# [62] Round 39/41: APT publish automation triggers on the publisher's workflow_run
 # (release:published is suppressed for GITHUB_TOKEN-created releases), is gated
-# on a successful default-branch run, and skips build/sign/deploy when the site
-# already serves the release (idempotent no-op). Freshness script behaviour is
+# on a successful default-branch run, and skips Pages build/deploy only when the
+# generated Packages index matches the live site byte-for-byte (new deb or
+# metadata fix -> deploy; unreachable -> publish). Freshness script behaviour is
 # tested against local Packages files + unreachable URLs.
 python3 port/tests/publish_apt_test.py >"$WORK/publish_apt.log" 2>&1 \
-  && pass "[62] APT sync (workflow_run trigger, success gate, idempotent site freshness)" \
+  && pass "[62] APT sync (workflow_run trigger, success gate, Packages freshness check)" \
   || { fail "[62] APT sync"; tail -20 "$WORK/publish_apt.log"; }
+
+# [63] Round 41: Packages stanza generator emits the deb control fields apt's
+# VersionHash uses (Installed-Size/Depends/Pre-Depends/Conflicts/Breaks/Replaces)
+# so apt merges the repo version with the installed dpkg-status version instead
+# of re-offering the same version as a permanent upgrade.
+python3 port/tests/packages_entry_test.py >"$WORK/packages_entry.log" 2>&1 \
+  && pass "[63] Packages stanza (apt VersionHash control fields; no same-version upgrade loop)" \
+  || { fail "[63] Packages stanza"; tail -15 "$WORK/packages_entry.log"; }
 
 # [60] Round 36: automatic validated promotion (policy: no device-test gate)
 python3 port/tests/auto_promote_test.py >"$WORK/auto_promote.log" 2>&1 \
