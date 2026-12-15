@@ -6,7 +6,7 @@ the repository is self-explanatory without that workspace.
 
 | file | content |
 |---|---|
-| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R34) |
+| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R39) |
 | [reports/REPORT-R32-DEVICE-MATRIX.md](reports/REPORT-R32-DEVICE-MATRIX.md) | 157 device matrix: root causes, fixes, testbed PASS with measurement limits |
 | [reports/REPORT-R33-UPSTREAM157-R8.md](reports/REPORT-R33-UPSTREAM157-R8.md) | upstream-157 R8 shape fix, cold/warm measured builds, artifact identity |
 | [reports/REPORT-R34-CLEANUP.md](reports/REPORT-R34-CLEANUP.md) | branch/PR/issue/cache cleanup execution |
@@ -15,32 +15,42 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R35-DEVICE-158.md](reports/REPORT-R35-DEVICE-158.md) | testbed validation of 158.0.8127.107 (install, gates, 2-min GUI smoke) |
 | [reports/REPORT-R36-AUTOAPPROVE.md](reports/REPORT-R36-AUTOAPPROVE.md) | policy change (approval without device-test gate), auto-promotion, first auto-published pre-release |
 | [reports/REPORT-R37-APT.md](reports/REPORT-R37-APT.md) | signed APT repo on GitHub Pages; `pkg install` verified on the testbed |
+| [reports/REPORT-R39-APT-SYNC.md](reports/REPORT-R39-APT-SYNC.md) | APT auto-sync via `workflow_run` + idempotent skip; automatic path verified; testbed retired |
 
-## Latest state snapshot (as of Round 36)
+## Latest state snapshot (as of Round 39, 2026-12-16)
 
-* `main` = `9cfeaf9`, branch protection requires `selftest`. Remote branches 2
-  (`main`, `maintenance-state`).
-* **Validated baseline = 158.0.8127.107** (`maintenance-state:state.json`),
-  signature `9f848a6bc2478890`, deb sha256
-  `0d3150debcb80b01fb2de4ff7c9af41a906453cd1204487a5d178fe9955328ee`.
-* **Published pre-release**: `chromium-sandboxed-v158.0.8127.107`
-  (2026-12-06T09:54:21Z), assets deb + SHA256SUMS + build-manifest; deb is
-  byte-identical to the R35 device-tested artifact.
-* **APT repository (2026-12-07)**: signed repo on GitHub Pages
-  (`https://ytoaa.github.io/termux-chromium-sandbox/`, key
-  `319FA67829EC72F866C1FFE2B16502EAD105DD3C`), deployed from an Actions artifact
-  because the 164 MB deb exceeds the 100 MB git limit. Testbed verified:
-  `pkg update` → `pkg install chromium-sandboxed` (158.0.8127.107) →
-  `chromium-sandboxed --version` → `BPF EVIDENCE GATE: PASS`. Refreshed
-  automatically on every published release.
+* `main` = `f9c1c25` (PR #63), branch protection requires `selftest`. Remote
+  branches 2 (`main`, `maintenance-state`); 0 open PRs. Open issues: #12
+  (operational tracker), #62 (cache warning: pool 8.4 GB, below the 9 GB prune
+  threshold and 10 GB hard limit).
+* **Validated baseline = 159.0.8154.58** (`maintenance-state:state.json`,
+  auto-promoted 2026-12-13T17:20:13Z), signature `c0e778dd03ab56cf`, deb sha256
+  `ac28bafe94a4f0b1958256bff492605e1db06e8c8868b63e015f698d68eaca42`, ci run
+  `49116447493`; the auto-promotion note states no device test was executed.
+* **Published pre-release**: `chromium-sandboxed-v159.0.8154.58`
+  (2026-12-13T17:20:42Z), assets deb + SHA256SUMS + build-manifest; deb sha
+  matches the validated state.
+* **APT repository**: signed repo at
+  `https://ytoaa.github.io/termux-chromium-sandbox/` (key
+  `319FA67829EC72F866C1FFE2B16502EAD105DD3C`). Round 39 fixed auto-sync:
+  `publish-apt.yml` triggers on the publisher's `workflow_run` (`release:
+  published` from `GITHUB_TOKEN` is suppressed), only for a successful
+  default-branch publisher run, and skips when the live site already serves the
+  release (Version+SHA256 match). Live site serves **159.0.8154.58**
+  (`Packages` sha `8ebd67fd…` matches `InRelease`), `InRelease`/`Release.gpg`
+  verify with the repo key, and an isolated local `apt-get update` resolves
+  Candidate 159.0.8154.58.
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
-  test. `port/auto_promote.py` promotes each verified build automatically, and
-  the `Publish Pre-release` workflow is enabled — every successful build on
-  `main` publishes a pre-release after ledger/artifact/integrity gates.
-  Device tests are optional evidence, never a gate; the auto-promotion note
-  states explicitly when no device test was executed.
-* Device evidence for 158 remains available (install PASS, gates PASS,
-  2-min GUI smoke 566 → 3,610 frames) — optional, not a gate.
-* Known limits: testbed kernel hides `Seccomp_filters` (proxy criteria);
-  historical-commit release targets require a `TCS_RELEASE_WORKFLOWS_TOKEN`
-  secret (the stale one was deleted on 2026-12-06).
+  test; `port/auto_promote.py` promotes each verified build and
+  `Publish Pre-release` publishes the pre-release after its ledger/artifact/
+  integrity gates.
+* **Testbed retired (2026-12-16)**: device tests are no longer part of the
+  routine. Verification is the automated build/port gates. The last
+  device-tested baseline is 158.0.8127.107
+  ([REPORT-R35-DEVICE-158.md](reports/REPORT-R35-DEVICE-158.md), optional
+  evidence, never a gate); `port/remote_gate.sh` stays optional tooling with
+  coordinates only via `RG_*` env.
+* Known limits: historical-commit release targets require a
+  `TCS_RELEASE_WORKFLOWS_TOKEN` secret (the stale one was deleted on
+  2026-12-06); the 12/12 cold cache-warm build hit the 240-minute guard
+  (RC=124) and self-recovered on the next build.

@@ -40,8 +40,12 @@ pkg update
 pkg install chromium-sandboxed
 pkg upgrade chromium-sandboxed      # when a new release is published
 ```
-The repository is refreshed automatically on every published release (GitHub
-Pages, deployed from an Actions artifact; newest 3 versions retained).
+The repository is refreshed automatically after every pre-release: the
+`Publish APT repository` workflow is triggered by the publisher's `workflow_run`
+(GitHub suppresses `release: published` events raised by `GITHUB_TOKEN`) and
+skips work when the live site already serves that release's deb (Version +
+SHA256 match). It is deployed to GitHub Pages from an Actions artifact; the
+latest release is served (newest 3 versions retained).
 
 ### 4. Run (X11)
 ```bash
@@ -56,8 +60,10 @@ Download `chromium-sandboxed_<version>_aarch64.deb` from
 [Releases](https://github.com/ytoaa/termux-chromium-sandbox/releases), install
 its dependencies (`pkg install x11-repo` first), then `dpkg -i <deb>`.
 
-Releases are published with the automated gates as verification (device tests
-are optional evidence). Only `aarch64` Termux is supported.
+Releases are published with the automated gates as verification. Device tests
+are no longer part of the routine — the dedicated testbed was retired on
+2026-12-16; the last device-tested baseline was 158.0.8127.107 (optional
+evidence, never a gate). Only `aarch64` Termux is supported.
 
 ## License
 
@@ -74,7 +80,8 @@ their upstream terms; those notices are retained.
 * Testbed coordinates (host/port/user/key path) and the session D-Bus address
   are **not** part of the repo: `port/remote_gate.sh` requires `RG_HOST`,
   `RG_PORT`, `RG_USER`, `RG_KEY` from the environment and keeps your key outside
-  the tree (`.remote-test/` is gitignored).
+  the tree (`.remote-test/` is gitignored). The dedicated testbed was retired on
+  2026-12-16; the script remains optional tooling.
 * Commit authors use GitHub `noreply` addresses.
 * Please report security issues privately via GitHub Security Advisories
   (Security → Advisories) rather than a public issue.
@@ -83,12 +90,15 @@ their upstream terms; those notices are retained.
 
 
 
-- **Current (Round 36/37, 2026-12-06): validated baseline
-  `158.0.8127.107`** (signature `9f848a6bc2478890`, deb sha256 `0d3150de…`),
-  auto-promoted without a device-test gate; pre-release
-  `chromium-sandboxed-v158.0.8127.107` published and served through the signed
-  APT repository above. Every successful build now auto-promotes and publishes
-  a pre-release after its ledger/artifact/integrity gates.
+- **Current (Round 39, 2026-12-16): validated baseline
+  `159.0.8154.58`** (signature `c0e778dd03ab56cf`, deb sha256 `ac28bafe…`,
+  ci run `49116447493`, auto-promoted 2026-12-13 without a device-test gate);
+  pre-release `chromium-sandboxed-v159.0.8154.58` published and served through
+  the signed APT repository above (auto-synced via `workflow_run`, verified
+  2026-12-16). Previous baseline `158.0.8127.107` (signature
+  `9f848a6bc2478890`, deb `0d3150de…`) was the last device-tested one.
+  Every successful build now auto-promotes and publishes a pre-release after
+  its ledger/artifact/integrity gates.
 - **Historical validated baseline (Round 13, 2026-10-24): run #31 / Chromium
   `156.0.8078.47`** (port `403274f`, termux-packages `64e02760`, deb sha256
   `29c4080d…9395b27c`) — fully-green gated build (CI self-test 42/42 + build

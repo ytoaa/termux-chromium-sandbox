@@ -1943,3 +1943,66 @@ executed and cited; device tests are optional evidence, never a gate.
 Trade-off recorded: a sandbox regression can now reach a pre-release without a
 device gate. The publisher still refuses on ledger/artifact mismatch, and stable
 releases remain a separate decision.
+
+## Round 37 — signed APT repository on GitHub Pages
+
+Termux users can install/upgrade through `pkg` against a signed repository
+hosted on GitHub Pages (`https://ytoaa.github.io/termux-chromium-sandbox/`).
+
+* `publish-apt.yml` stages the release deb, regenerates
+  `dists/stable/{Packages,Packages.gz,Release,Release.gpg,InRelease}` and deploys
+  the tree with `upload-pages-artifact`/`deploy-pages`. A branch deploy was
+  rejected (`GH001`: 164 MB deb > 100 MB git object limit).
+* `port/apt/chromium-sandboxed.gpg` is the **binary** keyring (apt rejects the
+  armored key in `trusted.gpg.d` as an unsupported filetype); `Release` carries
+  `SHA256:` entries (apt refuses a Release without hashes as "weak security
+  information"). The private key exists only as the single-line base64 secret
+  `APT_SIGNING_KEY`; key fingerprint `319FA67829EC72F866C1FFE2B16502EAD105DD3C`.
+* README/site document the one-time setup. Testbed verification (R37 report):
+  `pkg update` → `pkg install chromium-sandboxed` (158.0.8127.107) → version
+  output → `BPF EVIDENCE GATE: PASS` on the installed product wrapper.
+
+## Round 38 — BSD-3-Clause license + privacy/security audit
+
+* Added `LICENSE` (BSD 3-Clause, Chromium-compatible) and README
+  **License** / **Security and privacy** sections.
+* Removed testbed coordinates from `port/remote_gate.sh`: host, SSH port, user,
+  private-key path and a session D-Bus GUID are now required from the
+  environment (`RG_HOST/RG_PORT/RG_USER/RG_KEY`, optional
+  `DBUS_SESSION_BUS_ADDRESS`); the key stays outside the tree. Harness `[61]`
+  guards the env-only contract.
+* Audit found no private keys/tokens/passwords/IPs in HEAD; commit authors use
+  GitHub `noreply` addresses. Historical commit `025d272` still contains the
+  non-secret identifiers (CGNAT IP/user/port/session GUID); not rewritten.
+
+## Round 39 — APT auto-sync (`workflow_run` + idempotent skip); testbed retired
+
+The 12/15 status review found the APT site still serving 158.0.8127.107 while
+159.0.8154.58 was validated and released. Root cause: the publisher creates
+pre-releases with `GITHUB_TOKEN`, and GitHub suppresses `release: published`
+events raised by `GITHUB_TOKEN`, so `publish-apt.yml` only ever ran on the 12/6
+manual dispatches.
+
+* `publish-apt.yml` now triggers on
+  `workflow_run: workflows: ["Publish Pre-release"], types: [completed]` and
+  runs the publish job only for a successful default-branch publisher run;
+  `release: published` (manual releases) and `workflow_dispatch` are retained.
+* `port/apt/apt_should_publish.sh` compares the staged deb's Version+SHA256 with
+  the live site's `Packages`; a match skips build/sign/upload/deploy, while a
+  stale or unreachable site publishes (fail-safe). `deploy` runs only when
+  publish succeeded and did not skip. No trigger cycle exists.
+* `port/tests/publish_apt_test.py` (20 checks) + harness `[62]`.
+* Also landed the 12/6 harness repair that had not been pushed: `port/port.toml`
+  note removed (byte-identical to pinned `bae5316`; T15) and
+  `publisher-regression.yml` checks out with `fetch-depth: 0` so T15 runs in CI.
+* Verified automatically: rerunning the 12/14 no-op publisher produced
+  `workflow_run` APT run 49612337397 which deployed 159.0.8154.58 (site
+  `Packages` sha matches the release deb; `InRelease`/`Release.gpg` verify with
+  the repo key; isolated local `apt-get update` + `apt-cache policy` shows
+  Candidate 159.0.8154.58). A second rerun produced APT run 49612713854 where
+  build/sign/upload/deploy were all skipped (idempotent) and the site stayed
+  unchanged. Harness 74 checks PASS, CI selftest success (run 49611971954).
+* **Testbed retired** (maintainer decision 2026-12-16): device tests are no
+  longer part of the routine; verification is the automated build/port gates.
+  158.0.8127.107 was the last device-tested baseline; `port/remote_gate.sh`
+  remains optional tooling only.
