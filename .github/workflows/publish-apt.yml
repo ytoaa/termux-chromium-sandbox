@@ -1,18 +1,36 @@
-# Publish a signed APT repository to GitHub Pages (gh-pages branch).
+# Publish a signed APT repository to GitHub Pages (Actions artifact deploy).
 #
 # Users add one source line and then use Termux's package manager:
-#   pkg up && pkg install chromium-sandboxed
+#   pkg update && pkg install chromium-sandboxed
 #   pkg upgrade        (on every new pre-release)
 #
-# The repo is regenerated on each release: Packages/Packages.gz/Release/
-# InRelease/Release.gpg are rebuilt from the retained debs and signed with the
-# APT_SIGNING_KEY secret. Only the newest MAX_DEBS versions are kept so the
-# Pages site stays inside its size budget (~1 GB recommended).
+# Triggers (Round 39):
+#   * workflow_run on "Publish Pre-release" — REQUIRED for automation: the
+#     publisher creates releases with GITHUB_TOKEN, and GitHub suppresses
+#     `release: published` events raised by GITHUB_TOKEN, so that trigger alone
+#     never fired for the automatic pre-releases (the site stayed at 158 while
+#     159 was validated and released). The workflow_run completion event is not
+#     suppressed. Only a successful default-branch publisher run proceeds.
+#   * release: published — retained for a human publishing a release manually.
+#   * workflow_dispatch — manual (re)publish of a chosen/latest release.
+#
+# Idempotency: after staging the latest release's deb, `apt_should_publish.sh`
+# compares Version+SHA256 against the live site's Packages; when they already
+# match (e.g. a no-op Daily Maintenance -> Publish Pre-release run), the build/
+# sign/deploy steps are skipped. An unreachable or stale site publishes.
+#
+# The repo is regenerated from the staged deb: Packages/Packages.gz/Release/
+# InRelease/Release.gpg are rebuilt and signed with the APT_SIGNING_KEY secret.
+# Only the newest MAX_DEBS versions are kept so the Pages site stays inside its
+# size budget (~1 GB recommended).
 name: Publish APT repository
 
 on:
   release:
     types: [published]
+  workflow_run:
+    workflows: ["Publish Pre-release"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -37,6 +55,14 @@ jobs:
   publish:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    outputs:
+      skip: ${{ steps.fresh.outputs.skip }}
+    # workflow_run only on a successful default-branch publisher run; the
+    # other two triggers run unconditionally.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 (node24)
         with:
@@ -57,6 +83,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Stage deb into the pool
+        id: stage
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.rel.outputs.tag }}
@@ -66,8 +93,25 @@ jobs:
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.deb' \
             -D pool/main/c/chromium-sandboxed
           ls -l pool/main/c/chromium-sandboxed
+          deb=$(ls pool/main/c/chromium-sandboxed/*.deb | head -1)
+          echo "version=$(dpkg-deb -f "$deb" Version)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum "$deb" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether the site already serves this release
+        id: fresh
+        env:
+          VERSION: ${{ steps.stage.outputs.version }}
+          SHA: ${{ steps.stage.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if bash port/apt/apt_should_publish.sh "$VERSION" "$SHA"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build APT metadata and sign
+        if: steps.fresh.outputs.skip != 'true'
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
         run: |
@@ -133,6 +177,7 @@ jobs:
           echo "signed with $key"
 
       - name: Assemble Pages site
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           set -euo pipefail
           mkdir -p site
@@ -141,9 +186,11 @@ jobs:
           find site -maxdepth 3 -type f | sort
 
       - name: Configure Pages
+        if: steps.fresh.outputs.skip != 'true'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
       - name: Upload Pages artifact
+        if: steps.fresh.outputs.skip != 'true'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site
@@ -151,6 +198,7 @@ jobs:
   # Deployment runs in a protected environment, separate from the build job.
   deploy:
     needs: publish
+    if: needs.publish.result == 'success' && needs.publish.outputs.skip != 'true'
     runs-on: ubuntu-26.04
     environment:
       name: github-pages

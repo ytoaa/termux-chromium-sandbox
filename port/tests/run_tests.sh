@@ -512,6 +512,15 @@ else
   fail "[61] remote_gate requires RG_* env (no testbed coordinates in repo)"
 fi
 
+# [62] Round 39: APT publish automation triggers on the publisher's workflow_run
+# (release:published is suppressed for GITHUB_TOKEN-created releases), is gated
+# on a successful default-branch run, and skips build/sign/deploy when the site
+# already serves the release (idempotent no-op). Freshness script behaviour is
+# tested against local Packages files + unreachable URLs.
+python3 port/tests/publish_apt_test.py >"$WORK/publish_apt.log" 2>&1 \
+  && pass "[62] APT sync (workflow_run trigger, success gate, idempotent site freshness)" \
+  || { fail "[62] APT sync"; tail -20 "$WORK/publish_apt.log"; }
+
 # [60] Round 36: automatic validated promotion (policy: no device-test gate)
 python3 port/tests/auto_promote_test.py >"$WORK/auto_promote.log" 2>&1 \
   && pass "[60] auto-promote (verified candidate, idempotent, fail-closed on bad sha/sig)" \
