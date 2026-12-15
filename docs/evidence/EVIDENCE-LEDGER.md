@@ -221,3 +221,12 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - 개인 이메일/전화/MAC/UUID/IMEI/AndroidID 없음(작성자·커미터는 GitHub noreply, 업스트림 연락처, placeholder뿐). HEAD IPv4는 문서/테스트값·버전 문자열뿐. 홈 경로는 표준 Termux 경로(사용자명 없음).
 - GitHub: 시크릿 APT_SIGNING_KEY 1개(값 비공개), 변수 0, 배포키 0, 웹훅 0, 협업자 owner 1, 환경 github-pages. TCS_RELEASE_WORKFLOWS_TOKEN은 참조만 되고 미설정(fail-closed).
 - 보고서: docs/evidence/reports/REPORT-R40-PRIVACY.md.
+
+## 29. R41 APT 업데이트 원인 분석 + Packages 메타데이터 수정 (2026-12-16)
+- 증상: main 기기에서 `pkg up` 후에도 chromium-sandboxed가 156.0.8078.47-4에 머묾(사이트는 159 서빙).
+- 원인 1: 이 기기에 signed repo 1회 설정이 없었음(sources.list.d에 tur/x11만, 키 없음) → apt-cache policy Candidate=156(100, dpkg status only). README §2 설정 적용 → Candidate 159.0.8154.58, `apt-get install --only-upgrade`로 159 설치, `chromium-sandboxed --version` = Chromium 159.0.8154.58.
+- 원인 2: 생성된 Packages 항목에 `Installed-Size`/`Depends` 등이 없어 apt `debListParser::VersionHash()`(Installed-Size/Depends/Pre-Depends/Conflicts/Breaks/Replaces)가 설치된 dpkg status와 불일치 → 같은 버전이 별도 version node로 남아 `apt list --upgradable`에 `[upgradable from: 159.0.8154.58]`로 계속 표시(매 `pkg up`마다 164MB 재다운로드 시도). 인덱스에 설치된 Installed-Size 668520+Depends를 넣어 실험 → 단일 `*** 159.0.8154.58 500` 노드로 병합, `apt-get -s upgrade` 0 upgraded.
+- 수정(PR #66, merge ac05cdb): `port/apt/packages_entry.py` 신설(deb control에서 VersionHash 필드 포함 stanza 생성), publish-apt.yml이 사용; 신선도 검사가 생성 Packages와 라이브 Packages를 바이트 비교(메타데이터만 바뀌어도 배포; no-op은 Pages 스킵). apt_should_publish.sh 재작성(0 일치/스킵, 1 차이/배포, 2 접속불가/배포, 3 로컬없음/배포). publish_apt_test 21 checks, packages_entry_test 9 checks([63]), F6 C2b pre/post-F6 모두 허용. 하네스 75 PASS/RC=0, PR selftest 49644195610 성공.
+- 배포/검증: publish-apt run 49644664421 배포 성공(라이브 Packages 558B, sha256 b0a2dbe1…, Installed-Size/Depends 포함). no-op run 49644908607: "site matches local Packages -> skip", deploy skipped. 기기 `pkg update` 후: `apt-cache policy` 단일 `*** 159.0.8154.58 500`(repo 500 + dpkg 100), `apt list --upgradable` 없음, `apt-get -s upgrade` 0 upgraded, `pkg up` rc=0·0 upgraded.
+- 참고: 공식 Termux 미러(packages-cf.termux.dev)가 세션 중 일시 522를 반환(이후 200) — 우리 저장소와 무관. 159 설치로 pre-F6 파일(주식 chromium.desktop 등)은 제거되고 F6 격리 경로로 대체됨. stock chromium은 미설치.
+- 보고서: docs/evidence/reports/REPORT-R41-APT-METADATA.md.

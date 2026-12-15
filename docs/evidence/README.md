@@ -6,7 +6,7 @@ the repository is self-explanatory without that workspace.
 
 | file | content |
 |---|---|
-| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R39) |
+| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R41) |
 | [reports/REPORT-R32-DEVICE-MATRIX.md](reports/REPORT-R32-DEVICE-MATRIX.md) | 157 device matrix: root causes, fixes, testbed PASS with measurement limits |
 | [reports/REPORT-R33-UPSTREAM157-R8.md](reports/REPORT-R33-UPSTREAM157-R8.md) | upstream-157 R8 shape fix, cold/warm measured builds, artifact identity |
 | [reports/REPORT-R34-CLEANUP.md](reports/REPORT-R34-CLEANUP.md) | branch/PR/issue/cache cleanup execution |
@@ -17,10 +17,11 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R37-APT.md](reports/REPORT-R37-APT.md) | signed APT repo on GitHub Pages; `pkg install` verified on the testbed |
 | [reports/REPORT-R39-APT-SYNC.md](reports/REPORT-R39-APT-SYNC.md) | APT auto-sync via `workflow_run` + idempotent skip; automatic path verified; testbed retired |
 | [reports/REPORT-R40-PRIVACY.md](reports/REPORT-R40-PRIVACY.md) | sensitive-content audit: no tokens/keys; device serial/model redacted; maintenance-state branch cleaned |
+| [reports/REPORT-R41-APT-METADATA.md](reports/REPORT-R41-APT-METADATA.md) | `pkg up` diagnosis: per-device repo setup + Packages VersionHash metadata fix (same-version upgrade loop) |
 
-## Latest state snapshot (as of Round 39, 2026-12-16)
+## Latest state snapshot (as of Round 41, 2026-12-16)
 
-* `main` = `f9c1c25` (PR #63), branch protection requires `selftest`. Remote
+* `main` = `ac05cdb` (PR #66), branch protection requires `selftest`. Remote
   branches 2 (`main`, `maintenance-state`); 0 open PRs. Open issues: #12
   (operational tracker), #62 (cache warning: pool 8.4 GB, below the 9 GB prune
   threshold and 10 GB hard limit).
@@ -36,11 +37,16 @@ the repository is self-explanatory without that workspace.
   `319FA67829EC72F866C1FFE2B16502EAD105DD3C`). Round 39 fixed auto-sync:
   `publish-apt.yml` triggers on the publisher's `workflow_run` (`release:
   published` from `GITHUB_TOKEN` is suppressed), only for a successful
-  default-branch publisher run, and skips when the live site already serves the
-  release (Version+SHA256 match). Live site serves **159.0.8154.58**
-  (`Packages` sha `8ebd67fd…` matches `InRelease`), `InRelease`/`Release.gpg`
-  verify with the repo key, and an isolated local `apt-get update` resolves
-  Candidate 159.0.8154.58.
+  default-branch publisher run. Round 41 made the freshness check compare the
+  generated `Packages` byte-for-byte with the live site and made `Packages`
+  carry the deb control's apt VersionHash fields (`Installed-Size`, `Depends`,
+  …); live `Packages` (558 B, sha `b0a2dbe1…`) is served for **159.0.8154.58**
+  (`InRelease` sha `e93273d4…`, verifies with the repo key; isolated apt
+  resolves Candidate 159.0.8154.58). The **main device** now has the repo
+  key/source + 159 installed; `pkg update` merges the repo and installed
+  version into one `*** 159.0.8154.58 500` node, `apt list --upgradable` is
+  empty, and `pkg up` exits 0 with `0 upgraded`. No-op publish run
+  `49644908607` skipped deploy after `site matches local Packages -> skip`.
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
   `Publish Pre-release` publishes the pre-release after its ledger/artifact/

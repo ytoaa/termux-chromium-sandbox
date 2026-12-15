@@ -2043,3 +2043,38 @@ issues/PRs, release manifests, and GitHub settings.
 * No personal email (GitHub noreply + upstream contacts + placeholders only),
   no MAC/UUID/phone/IMEI/Android-ID, no username-bearing local paths in HEAD.
 * Report: `docs/evidence/reports/REPORT-R40-PRIVACY.md`.
+
+## Round 41 — APT update fix: per-device repo setup + Packages metadata (apt VersionHash)
+
+Reported on the main device: `pkg up` left `chromium-sandboxed` at
+`156.0.8078.47-4` while the APT site served `159.0.8154.58`.
+
+* **Cause 1 (device)**: the signed repository had only been configured on the
+  testbed; the main device's `sources.list.d/` had just `tur` and `x11`, and no
+  `chromium-sandboxed` key. `apt-cache policy` showed only the dpkg-status
+  candidate (100). The one-time README §2 setup was applied on the device, then
+  `pkg update` resolved Candidate 159.0.8154.58 and
+  `apt-get install --only-upgrade chromium-sandboxed` installed 159
+  (`chromium-sandboxed --version` → `Chromium 159.0.8154.58`).
+* **Cause 2 (index metadata)**: the generated Packages entry lacked
+  `Installed-Size` and `Depends`. apt's `debListParser::VersionHash()` hashes
+  `Installed-Size`/`Depends`/`Pre-Depends`/`Conflicts`/`Breaks`/`Replaces`, so
+  the repo version node never merged with the installed dpkg-status node; apt
+  kept offering the same version as an upgrade (`[upgradable from: 159.0.8154.58]`,
+  planning a 164 MB re-download on every `pkg up`). Patching the index with the
+  installed `Installed-Size: 668520` + `Depends` merged the nodes and
+  `apt-get -s upgrade` reported 0 upgraded.
+* **Fix** (PR #66, merge `ac05cdb`): new `port/apt/packages_entry.py` emits the
+  stanza from the deb control incl. the VersionHash fields; the workflow uses
+  it and the freshness check now compares the generated `Packages` byte-for-byte
+  with the live site (so metadata fixes deploy, no-op runs skip Pages).
+  `apt_should_publish.sh` rewritten; tests: publish_apt 21 checks, new
+  packages_entry 9 checks (harness [63]); F6 C2b accepts pre-F6 or post-F6
+  installed shapes. Harness 75 PASS / RC=0; PR selftest success.
+* **Verified**: APT publish run `49644664421` deployed (live Packages sha
+  `b0a2dbe1…`, 558 B, with Installed-Size/Depends); no-op run `49644908607`
+  logged `site matches local Packages -> skip` and skipped deploy. On the main
+  device after `pkg update`: policy shows one `*** 159.0.8154.58 500` node
+  (repo 500 + dpkg status 100), `apt list --upgradable` empty, `pkg up` rc=0
+  with `0 upgraded`.
+* Report: `docs/evidence/reports/REPORT-R41-APT-METADATA.md`.
