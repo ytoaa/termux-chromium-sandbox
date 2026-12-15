@@ -1,7 +1,7 @@
 # R34 — 60-minute Chromium soak on the testbed
 
 Executed 2026-11-16 03:22–04:27 KST (18:23–19:27Z) on the dedicated remote Termux
-testbed (SM-G981N, aarch64, Android 13) with the **installed**
+testbed (aarch64, Android 13) with the **installed**
 `chromium-sandboxed 157.0.8103.50` deb
 (`sha256 1a9db80495a0d6caf14e595946810de136a0e175373edbdc382d79c674a7b75f`),
 launched through the shipped `chromium-shield-wrapper.sh` (the product path, which

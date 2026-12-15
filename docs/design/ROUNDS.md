@@ -1523,7 +1523,7 @@ overall FAILURE (Save sccache/Upload/Post, node24 infra), NOT "all green"
 — the full-green proof for the R12 code line is the stacked-branch runs
 (40729241856/40745613135/40757904721 + C3 40903720830).
 
-Device spot (Phase D, MAIN SM-F956N Android17 6.1.162, this round):
+Device spot (Phase D, MAIN Android17 6.1.162, this round):
 C3 artifact deb 93ad9894... payload diff -r == candidate-verified
 07ee85eb tree (0 differences; chrome 2f488177 == Build-ID ad45cce0 era
 binary) -> device evidence transfers; r12_spot.sh V40x10 + VS(strace)x3:

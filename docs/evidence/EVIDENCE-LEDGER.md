@@ -43,8 +43,8 @@ PR#27 base 경위: 생성 시 `--base perf/ci-source-cache` 지정 → #26이 he
 하네스: `scratch-srccache/f6-run-tests-3/4/5.log` **62 suites RC=0**(5차=최종 HEAD), 실패이력 `f6-run-tests-1.log`(8 FAIL, 수정 전 원본 보존), `audit-run-tests-full3.log`(61/#26). 스위트 원문 산출: [54] 30/30(양 환경분기), [53] 22, 캐시 78, R12 19, bpf selftest.
 
 ## 6. 기기
-- MAIN(SM-F956N, A17/6.1.162): 설치 `-4`·프로필·캐시 무접촉 재확인. **승계 성립**(§7).
-- TESTBED(SM-G981N, A13/4.19.113) — **2026-10-31 00:00~00:4x KST 접속 검증 실행** (경로: SSH `[SSH subsystem — 접속정보 비노출, port/remote_gate.sh 기본값 참조]` key 개인키(비노출) — 무선 adb가 아닌 기존 subsystem, remote_gate.sh 설계). 기기 시리얼 R3CX705062H(adb known_hosts 잔존).
+- MAIN(A17/6.1.162): 설치 `-4`·프로필·캐시 무접촉 재확인. **승계 성립**(§7).
+- TESTBED(A13/4.19.113) — **2026-10-31 00:00~00:4x KST 접속 검증 실행** (경로: SSH `[SSH subsystem — 접속정보 비노출; 현재 port/remote_gate.sh는 RG_* 환경변수만 사용]` key 개인키(비노출) — 무선 adb가 아닌 기존 subsystem, remote_gate.sh 설계). 기기 식별자(모델/시리얼)는 저장소에 기록하지 않음.
   실행 결과 (로그 `testbed/01..16-*.log`):
   · 기준선: `chromium-sandboxed -2`(pre-F6) 설치+stock 경로 12개 소유 실측, stock chromium absent→합성 stock 패키지(chromium 155.0.8059.79-1, 실레시피 경로형태)로 대조 환경 구성.
   · **-13 공존 설치 성공(무 --force)**: `ii chromium`+`ii chromium-sandboxed 156.0.8078.47-13` (`03`), stock 7파일 sha/mtime 불변 (`04`+`15`=7/7 매치), sandboxed의 stock 소유 **NONE** (`04`).
