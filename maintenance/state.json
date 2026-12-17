@@ -90,6 +90,21 @@
    "retry_approved": false,
    "stage": "build"
   },
+  "dbd3636325f4c012": {
+   "approval_consumed_issues": [],
+   "at": "2026-12-17T06:10:22Z",
+   "classification": "unknown",
+   "failure_jobs": "build (result=failure)",
+   "infra_failures": 1,
+   "inputs": {
+    "host_sha": "aa0fbb64aacc0f57",
+    "port_sha": "a32d4dd57bd2709e",
+    "recipe_sha": "e061ad3b66282802"
+   },
+   "issue": 68,
+   "retry_approved": false,
+   "stage": "build"
+  },
   "e93c7ef1c49852ab": {
    "approval_consumed_issues": [],
    "at": "2026-11-11T06:47:45Z",
@@ -428,6 +443,10 @@
   {
    "at": "2026-12-13T17:20:13Z",
    "auto_promotion": "159.0.8154.58 sig=c0e778dd03ab56cf"
+  },
+  {
+   "at": "2026-12-17T06:10:22Z",
+   "blocked": "dbd3636325f4c012 build/unknown"
   }
  ],
  "last_successful_build": {
