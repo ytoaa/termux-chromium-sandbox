@@ -230,3 +230,13 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - 배포/검증: publish-apt run 49644664421 배포 성공(라이브 Packages 558B, sha256 b0a2dbe1…, Installed-Size/Depends 포함). no-op run 49644908607: "site matches local Packages -> skip", deploy skipped. 기기 `pkg update` 후: `apt-cache policy` 단일 `*** 159.0.8154.58 500`(repo 500 + dpkg 100), `apt list --upgradable` 없음, `apt-get -s upgrade` 0 upgraded, `pkg up` rc=0·0 upgraded.
 - 참고: 공식 Termux 미러(packages-cf.termux.dev)가 세션 중 일시 522를 반환(이후 200) — 우리 저장소와 무관. 159 설치로 pre-F6 파일(주식 chromium.desktop 등)은 제거되고 F6 격리 경로로 대체됨. stock chromium은 미설치.
 - 보고서: docs/evidence/reports/REPORT-R41-APT-METADATA.md.
+
+## 30. R42 blocked 159.0.8154.107 빌드: 재시도 + 타임아웃 자동재시도 수정 (2026-12-19)
+- 상태: 이슈 #68(2026-12-17T10:15Z) blocked. 12-17 daily run 49989647782 빌드가 10:14:31Z `Process completed with exit code 124`(240분 가드)로 실패. pinned Termux SHA 17e86용 depcache/srccache 캐시 없음(콜드), sccache는 이전 캐시 복원, 15,622 compile requests 후 14,400s에서 RC=124.
+- 분류 실패 원인: outcome 잡이 `gh api .../jobs/154090537050/logs`로 로그를 못 받음(ANSI escape sequence 때문에 `--allow-escape-sequences` 없으면 거부; 플래그 있으면 5,388,781B) → `log download failed` → unknown → 자동 infra 재시도 불가. 로그를 받아도 `tail -c 4000`은 post-job cleanup에 걸려 `##[error]` 라인(끝에서 ~20KB 전)을 놓침.
+- 캐시: 12-17 warm 50044566101(dd9361, 107)은 15:46Z 4h 가드로 실패했으나 sccache 저장; 12-18 warm 50284615790(ae0bd, chromium=host=107)은 11:20→13:00Z(~100분) 성공, depcache/srccache/sccache 저장. 12-18 daily 50233758889 05:38Z는 동일 signature dbd3636으로 blocked-dedup 스킵(unknown이라 자동재시도 없음).
+- 재시도 시도: 2026-12-19 upstream은 official stable/host-tools=159.0.8154.112(host bump 9f1df886, 12-18 16:53Z), chromium recipe=159.0.8154.107(07e117cc, 12-16)로 mid-bump. daily-maintenance dispatch dry_run=false approve_retry=true(run 50445041917) → decide action=skip reason=upstream-recipe-not-ready(로컬 재현 동일). Round 33 안전장치가 aligned 빌드를 거부; 구 107 타깃은 112로 대체됨.
+- 수정(PR #69, merge 02d16bd): outcome 로그 `--allow-escape-sequences` + ANSI strip + 마지막 `##[error]` 기준 4000B excerpt; TRANSIENT에 `exit code 124`/`maximum execution time` 추가 → 타임아웃 infra 분류(1회 자동재시도, 2회째 block+issue). 테스트 maintenance 76 / static 83, 하네스 75 PASS/RC=0, PR selftest 50445787016 성공.
+- 재생 검증: 실제 12-17 로그를 새 추출기로 처리 → `Process completed with exit code 124.` 포함, classify=infra.
+- 다음: upstream chromium recipe가 159.0.8154.112로 bump되면 새 signature(비차단)로 자동 빌드(또는 dispatch) → candidate → auto-promote → Publish Pre-release → Publish APT → 기기 `pkg up`. 이슈 #68은 112 빌드/배포 성공 후 superseded로 닫기. 검증된 baseline/APT 사이트는 159.0.8154.58 유지.
+- 보고서: docs/evidence/reports/REPORT-R42-AUTORETRY.md.

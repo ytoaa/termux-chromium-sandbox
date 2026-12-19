@@ -2078,3 +2078,33 @@ Reported on the main device: `pkg up` left `chromium-sandboxed` at
   (repo 500 + dpkg status 100), `apt list --upgradable` empty, `pkg up` rc=0
   with `0 upgraded`.
 * Report: `docs/evidence/reports/REPORT-R41-APT-METADATA.md`.
+
+## Round 42 — blocked build 159.0.8154.107: retry attempt + timeout auto-retry fix
+
+Issue #68 (created 2026-12-17T10:15Z) reported the 159.0.8154.107 build blocked.
+Root cause of the block: the build hit the 240-minute guard (`exit code 124`)
+on a cold cache, and the outcome job could not fetch the log — `gh api
+.../jobs/<id>/logs` refuses responses with terminal escape sequences unless
+`--allow-escape-sequences` is passed — so the failure classified `unknown`
+instead of the designed one-shot `infra` retry. Even with the log, `tail -c
+4000` missed the `##[error]` line because post-job cleanup pushed it ~20 KB out.
+
+* **Retry attempt (2026-12-19)**: upstream was mid-bump: official stable and
+  `chromium-host-tools` = 159.0.8154.112 (host bump `9f1df886`, 2026-12-18),
+  `chromium` recipe still 159.0.8154.107. `daily-maintenance` dispatch with
+  `dry_run=false approve_retry=true` (run `50445041917`) decided
+  `skip upstream-recipe-not-ready`; the Round 33 safeguard refuses aligned
+  builds until the recipe catches up. The old 107 target is superseded.
+* **Fix (PR #69, merge `02d16bd`)**: outcome log fetch uses
+  `--allow-escape-sequences` + ANSI strip + last-`##[error]`-anchored excerpt;
+  `TRANSIENT` adds `exit code 124` / `maximum execution time` so timeouts get
+  the automatic retry (second timeout still blocks + issue). Tests 76 / 83;
+  harness 75 PASS / RC=0; selftest `50445787016` success.
+* **Cache**: 12-18 warm run `50284615790` built 159.0.8154.107 (head `ae0bd`,
+  chromium=host=107) in ~100 min and saved depcache/srccache/sccache; 12-18
+  daily had skipped `blocked-dedup`.
+* **Next**: when upstream bumps `chromium` to 159.0.8154.112, the new signature
+  is unblocked → automatic build (or dispatch), then candidate → auto-promote →
+  Publish Pre-release → Publish APT → device `pkg up`. Issue #68 closes as
+  superseded after that. Validated baseline and APT site remain 159.0.8154.58.
+* Report: `docs/evidence/reports/REPORT-R42-AUTORETRY.md`.

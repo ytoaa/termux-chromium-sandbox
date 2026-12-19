@@ -6,7 +6,7 @@ the repository is self-explanatory without that workspace.
 
 | file | content |
 |---|---|
-| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R41) |
+| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R42) |
 | [reports/REPORT-R32-DEVICE-MATRIX.md](reports/REPORT-R32-DEVICE-MATRIX.md) | 157 device matrix: root causes, fixes, testbed PASS with measurement limits |
 | [reports/REPORT-R33-UPSTREAM157-R8.md](reports/REPORT-R33-UPSTREAM157-R8.md) | upstream-157 R8 shape fix, cold/warm measured builds, artifact identity |
 | [reports/REPORT-R34-CLEANUP.md](reports/REPORT-R34-CLEANUP.md) | branch/PR/issue/cache cleanup execution |
@@ -18,10 +18,11 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R39-APT-SYNC.md](reports/REPORT-R39-APT-SYNC.md) | APT auto-sync via `workflow_run` + idempotent skip; automatic path verified; testbed retired |
 | [reports/REPORT-R40-PRIVACY.md](reports/REPORT-R40-PRIVACY.md) | sensitive-content audit: no tokens/keys; device serial/model redacted; maintenance-state branch cleaned |
 | [reports/REPORT-R41-APT-METADATA.md](reports/REPORT-R41-APT-METADATA.md) | `pkg up` diagnosis: per-device repo setup + Packages VersionHash metadata fix (same-version upgrade loop) |
+| [reports/REPORT-R42-AUTORETRY.md](reports/REPORT-R42-AUTORETRY.md) | blocked 159.0.8154.107 build: timeout root cause, refused retry while upstream mid-bump, escaped-log + timeout auto-retry fix |
 
-## Latest state snapshot (as of Round 41, 2026-12-16)
+## Latest state snapshot (as of Round 42, 2026-12-19)
 
-* `main` = `ac05cdb` (PR #66), branch protection requires `selftest`. Remote
+* `main` = `02d16bd` (PR #69), branch protection requires `selftest`. Remote
   branches 2 (`main`, `maintenance-state`); 0 open PRs. Open issues: #12
   (operational tracker), #62 (cache warning: pool 8.4 GB, below the 9 GB prune
   threshold and 10 GB hard limit).
@@ -64,6 +65,21 @@ the repository is self-explanatory without that workspace.
   (blob unchanged). Residual old serial/coordinates remain in history, older
   release/archive tags and GitHub PR refs (non-credential; testbed retired).
   One generic model name stays in the T15-pinned `port/port.toml` audit string.
+* **Auto-build status (2026-12-19, Round 42)**: issue #68 is open for
+  `159.0.8154.107` (sig `dbd3636`), blocked after the 12-17 build hit the
+  240-minute guard (RC=124) on a cold cache; the outcome job could not fetch the
+  ANSI-escaped log and classified it `unknown`. An approved retry dispatch
+  (`50445041917`) was refused with `upstream-recipe-not-ready`: upstream
+  official stable and `chromium-host-tools` are **159.0.8154.112** (host bump
+  `9f1df886`, 2026-12-18) while the `chromium` recipe is still
+  **159.0.8154.107** (`07e117cc`, 2026-12-16). PR #69 fixed the log fetch
+  (`--allow-escape-sequences`, ANSI strip, error-anchored excerpt) and added
+  `exit code 124`/`maximum execution time` to the transient list so timeouts
+  get the one-shot automatic retry. 12-18 warm run `50284615790` built
+  159.0.8154.107 in ~100 min and warmed caches. Once upstream bumps the
+  `chromium` recipe to 159.0.8154.112, the new signature is unblocked and the
+  next daily maintenance run (or a dispatch) builds; after success the normal
+  chain promotes/publishes and #68 can be closed as superseded.
 * Known limits: historical-commit release targets require a
   `TCS_RELEASE_WORKFLOWS_TOKEN` secret (the stale one was deleted on
   2026-12-06); the 12/12 cold cache-warm build hit the 240-minute guard
