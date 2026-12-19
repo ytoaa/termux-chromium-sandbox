@@ -116,6 +116,10 @@ sti2,opsi2=M.apply_result(sti,pl,{'success':False,'stage':'build','log_tail':'50
 check('[11b] infra second time -> block+issue', len(opsi2['create_issues'])==1)
 pl=M.decide(sti2,probes('157.0.100.5','R2','H2'),'PORT-A','t',[],None)
 check('[11c] blocked after infra exhaust', pl['action']=='skip' and pl['reason']=='blocked-dedup', pl['reason'])
+# Round 42: build-guard RC=124 and job max-execution timeouts are transient
+check('[11d] build-guard timeout (exit code 124) -> infra', M.classify_failure('build', '##[error]Process completed with exit code 124.')=='infra')
+check('[11e] job max-execution timeout -> infra', M.classify_failure('build', 'The job has exceeded the maximum execution time of 240 minutes.')=='infra')
+check('[11f] plain build compile error stays unknown (blocks)', M.classify_failure('build', 'fatal error: v8/BUILD.gn: undefined identifier')=='unknown')
 
 # official vs recipe divergence is informational, not failure
 pl=M.decide(s,{'official_stable':'158.0.0.1','termux_head':'T','pins_verified':True,'fetch_errors':[],'recipe':{'version':'156.0.8078.47','host_version':'156.0.8078.47','recipe_sha':'R1','host_sha':'H1','revision':0,'distro_version':'156.0.8078.47'}},'PORT-A','t',[],None)

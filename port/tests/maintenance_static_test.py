@@ -167,6 +167,13 @@ check('[s42] called-job name parsing splits on last slash',
       'split("/") | last' in _dwt)
 check('[s43] log download errors surfaced not hidden',
       'log download failed (job id' in _dwt)
+check('[s43a] log fetch allows escape sequences + strips ANSI',
+      '--allow-escape-sequences' in _dwt
+      and 'sed -E' in _dwt and '\\x1B' in _dwt and '[A-Za-z]//g' in _dwt)
+check('[s43b] log excerpt anchored on last ##[error] (cleanup cannot hide failure)',
+      "grep -n '##\\[error\\]' clean.log | tail -1" in _dwt
+      and 'head -n "$last" clean.log | tail -c 4000' in _dwt
+      and 'tail -c 4000 clean.log' in _dwt)
 _mode=[st for st in _dwj['evaluate']['steps'] if st.get('id')=='mode']
 _mstep=_mode[0] if _mode else {}
 _mtxt=_mstep.get('run','')
