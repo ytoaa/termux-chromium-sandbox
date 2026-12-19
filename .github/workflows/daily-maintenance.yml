@@ -286,8 +286,21 @@ jobs:
               echo "$failed_names" | grep -qw 'build' && stage=build || true
               jid=$(echo "$jobs_json" | jq -r '.[-1].id // empty')
               if [ -n "${jid:-}" ] && [ "$jid" != "null" ]; then
-                if gh api "repos/${{ github.repository }}/actions/jobs/$jid/logs" > full.log 2>log.err; then
-                  tail -c 4000 full.log > tail.log
+                # Round 42: build logs contain terminal escape sequences; gh
+                # refuses to print them without --allow-escape-sequences, which
+                # turned every failed build into a "log download failed" tail
+                # and misclassified timeouts as unknown/blocked. Strip ANSI and
+                # anchor the excerpt on the last ##[error] line so trailing
+                # post-job cleanup cannot push the actual failure out of the
+                # 4000-byte tail (observed on run 49989647782, 2026-12-17).
+                if gh api --allow-escape-sequences "repos/${{ github.repository }}/actions/jobs/$jid/logs" > full.log 2>log.err; then
+                  sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g' full.log > clean.log
+                  if grep -q '##\[error\]' clean.log; then
+                    last=$(grep -n '##\[error\]' clean.log | tail -1 | cut -d: -f1)
+                    head -n "$last" clean.log | tail -c 4000 > tail.log
+                  else
+                    tail -c 4000 clean.log > tail.log
+                  fi
                 else
                   { echo "log download failed (job id $jid): $(tail -2 log.err)"; } > tail.log
                 fi

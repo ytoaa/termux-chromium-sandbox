@@ -42,7 +42,8 @@ TRANSIENT = ('timeout', 'temporarily unavailable', '502', '503', '504',
              'could not resolve host', 'connection reset', 'early eof',
              'the server aborted', 'rpc failed', 'http2 stream',
              'received fatal alert', 'exit code 137', 'out of memory',
-             'no space left on device')
+             'no space left on device', 'exit code 124',
+             'maximum execution time')
 
 
 def version_parts(s: str):
