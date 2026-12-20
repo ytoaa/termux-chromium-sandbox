@@ -353,6 +353,29 @@
    "termux_sha": "cc275542865a5d577339c2b937d86d2a15b7861e",
    "upstream_version": "159.0.8154.58",
    "validated": false
+  },
+  {
+   "artifact": "build-50585401444",
+   "artifact_verified": false,
+   "ci_run": 50585401444,
+   "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/50585401444",
+   "deb_sha256": "6fd2eacf8309571998839345a82159522b4b2a6688347b02c5edb51137cf541a",
+   "deb_version": "159.0.8154.112",
+   "host_sha": "52775616f4befcd9",
+   "is_revision": false,
+   "package_version": "159.0.8154.112",
+   "pkg_revision_env": "",
+   "port_sha": "a32d4dd57bd2709e",
+   "recipe_sha": "ab2e18d382a51fe3",
+   "recorded_at": "2026-12-20T05:20:42Z",
+   "revision": 1,
+   "signature": "3a6260af1a6495ca",
+   "signature_schema": 2,
+   "status": "BUILD_VERIFIED_CANDIDATE",
+   "termux_ref": "6fdeea4a452531b5b6945712c47fd86ac08721e1",
+   "termux_sha": "6fdeea4a452531b5b6945712c47fd86ac08721e1",
+   "upstream_version": "159.0.8154.112",
+   "validated": false
   }
  ],
  "history": [
@@ -447,41 +470,49 @@
   {
    "at": "2026-12-17T06:10:22Z",
    "blocked": "dbd3636325f4c012 build/unknown"
+  },
+  {
+   "at": "2026-12-20T05:20:42Z",
+   "success": "159.0.8154.112 sig=3a6260af1a6495ca"
+  },
+  {
+   "at": "2026-12-20T06:39:12Z",
+   "auto_promotion": "159.0.8154.112 sig=3a6260af1a6495ca"
   }
  ],
  "last_successful_build": {
-  "artifact": "build-49116447493",
+  "artifact": "build-50585401444",
   "artifact_verified": false,
-  "ci_run": 49116447493,
-  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/49116447493",
-  "deb_sha256": "ac28bafe94a4f0b1958256bff492605e1db06e8c8868b63e015f698d68eaca42",
-  "deb_version": "159.0.8154.58",
-  "host_sha": "cddaa20591eb0bbb",
+  "ci_run": 50585401444,
+  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/50585401444",
+  "deb_sha256": "6fd2eacf8309571998839345a82159522b4b2a6688347b02c5edb51137cf541a",
+  "deb_version": "159.0.8154.112",
+  "host_sha": "52775616f4befcd9",
   "is_revision": false,
-  "package_version": "159.0.8154.58",
+  "package_version": "159.0.8154.112",
   "pkg_revision_env": "",
   "port_sha": "a32d4dd57bd2709e",
-  "recipe_sha": "6dde4718972734dd",
-  "recorded_at": "2026-12-13T13:38:06Z",
+  "recipe_sha": "ab2e18d382a51fe3",
+  "recorded_at": "2026-12-20T05:20:42Z",
   "revision": 1,
-  "signature": "c0e778dd03ab56cf",
+  "signature": "3a6260af1a6495ca",
   "signature_schema": 2,
   "status": "BUILD_VERIFIED_CANDIDATE",
-  "termux_ref": "cc275542865a5d577339c2b937d86d2a15b7861e",
-  "termux_sha": "cc275542865a5d577339c2b937d86d2a15b7861e",
-  "upstream_version": "159.0.8154.58",
+  "termux_ref": "6fdeea4a452531b5b6945712c47fd86ac08721e1",
+  "termux_sha": "6fdeea4a452531b5b6945712c47fd86ac08721e1",
+  "upstream_version": "159.0.8154.112",
   "validated": false
  },
  "validated": {
-  "build_signature": "c0e778dd03ab56cf",
-  "ci_run": 49116447493,
-  "deb_sha256": "ac28bafe94a4f0b1958256bff492605e1db06e8c8868b63e015f698d68eaca42",
-  "deb_version": "159.0.8154.58",
-  "note": "AUTO-PROMOTED 2026-12-13T17:20:13Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
+  "build_signature": "3a6260af1a6495ca",
+  "ci_run": 50585401444,
+  "deb_sha256": "6fd2eacf8309571998839345a82159522b4b2a6688347b02c5edb51137cf541a",
+  "deb_version": "159.0.8154.112",
+  "note": "AUTO-PROMOTED 2026-12-20T06:39:12Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
   "port_sha": "a32d4dd57bd2709e",
   "port_version": "0.1.0",
-  "promoted_at": "2026-12-13T17:20:13Z",
-  "termux_sha": "cc275542865a5d577339c2b937d86d2a15b7861e",
-  "upstream_version": "159.0.8154.58"
+  "promoted_at": "2026-12-20T06:39:12Z",
+  "termux_sha": "6fdeea4a452531b5b6945712c47fd86ac08721e1",
+  "upstream_version": "159.0.8154.112"
  }
 }
