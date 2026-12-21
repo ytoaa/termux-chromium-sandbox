@@ -13,6 +13,7 @@ fail-closed on drift; device behaviour is proven separately by an isolated
 profile repro/verification (the GPU process must survive past 18000 frames).
 """
 from pathlib import Path
+import hashlib
 import shutil
 import sys
 import tempfile
@@ -55,6 +56,9 @@ with tempfile.TemporaryDirectory(prefix="r13-test-") as folder:
 
     # --- positive: clean transform -------------------------------------
     valid = srcdir(root, "valid")
+    fixture_sha = hashlib.sha256((BASE / GP).read_bytes()).hexdigest()
+    check("R13 fixture is the real Chromium 159.0.8154.112 GPU policy (sha256 pinned)",
+          fixture_sha == "559ca5041f6d0c165cc6a8e5de9205c72db84e330b763d14f0d941012ecc9663")
     p = Port(valid)
     check("R13 fixture transforms cleanly", attempt(p.apply))
     check("R13 both records present",
@@ -147,6 +151,14 @@ with tempfile.TemporaryDirectory(prefix="r13-test-") as folder:
         "    case __NR_getrlimit:\n      VLOG",
         "    case __NR_getrlimit:\n    case __NR_unshare:\n      VLOG"), 1))
     check("R13 second widened syscall -> verify PortError",
+          attempt(lambda: Port(t).verify()) is False)
+
+    t = srcdir(root, "setrlimit")
+    f = t / GP
+    f.write_text(f.read_text().replace(Port.R13_NEW, Port.R13_NEW.replace(
+        "    case __NR_getrlimit:\n      VLOG",
+        "    case __NR_setrlimit:\n    case __NR_getrlimit:\n      VLOG"), 1))
+    check("R13 setrlimit arm added inside block -> verify PortError",
           attempt(lambda: Port(t).verify()) is False)
 
     t = srcdir(root, "killswap")

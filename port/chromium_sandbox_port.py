@@ -547,7 +547,7 @@ void* TermuxPrewarmStackTop() {
 
     # R13 (2026-12-22): GPU process repeatedly killed by its own seccomp
     # filter with SIGSYS nr=0xa3 arg1=0x7 = raw getrlimit(RLIMIT_NOFILE).
-    # OS/Linux bionic builds call bionic's lp64 getrlimit() stub (SYSCALLS.TXT
+    # os=linux bionic builds call bionic's lp64 getrlimit() stub (SYSCALLS.TXT
     # getrlimit|getrlimit64 => __NR_getrlimit=163), whereas glibc routes
     # getrlimit() through prlimit64. Chromium 159 GpuProcessPolicy allows
     # prlimit64 (RestrictPrlimit64) but has no getrlimit arm, so getrlimit
@@ -555,12 +555,21 @@ void* TermuxPrewarmStackTop() {
     # is in IsBaselinePolicyWatched => CrashSIGSYS. The post-BPF caller is
     # viz::Display::DrawAndSwap -> RecordFDUsageUMA -> GatherFDStats
     # (components/viz/common/viz_utils.cc), which calls
-    # getrlimit(RLIMIT_NOFILE) every 60*60*5 = 18000 frames; each GPU process
-    # therefore dies after ~18000 frames, and two deaths make the browser
-    # FATAL "GPU process isn't usable. Goodbye." (gpu_data_manager_impl_private.cc:387).
-    # Upstream BaselinePolicyAndroid allows getrlimit unconditionally, and
-    # every other Linux process policy (renderer/utility/service/cdm/
-    # print-compositor) allows __NR_getrlimit; only GpuProcessPolicy lacks it.
+    # getrlimit(RLIMIT_NOFILE) every 60*60*5 = 18000 DrawAndSwap frames; each
+    # GPU process therefore dies after ~18000 frames (frame-driven, not wall
+    # clock: observed lifetimes 4376s/2030s/268s/269s). Linux
+    # GetFallbackCrashLimit()==3: the 3rd counted crash in the fallback window
+    # reaches the limit and, with DISPLAY_COMPOSITOR as the last fallback mode,
+    # the browser FATALs "GPU process isn't usable. Goodbye."
+    # (gpu_data_manager_impl_private.cc:386-387,1643). Incident mode:
+    # DISPLAY_COMPOSITOR (--use-gl=disabled, set by AppendGpuCommandLine when
+    # gpu_mode_ is disabled/software viz); only this single-threaded init
+    # installs the GPU BPF (multi-threaded default-GL init skips it non-fatally,
+    # Seccomp_filters=1). Upstream BaselinePolicyAndroid allows getrlimit
+    # unconditionally; renderer/utility/service/cdm/print-compositor Linux
+    # policies explicitly allow __NR_getrlimit; audio/network/hardware-video
+    # policies have no getrlimit arm and fall through to baseline; only
+    # GpuProcessPolicy lacked the arm for the incident mode.
     # Scope lock: GPU policy ONLY, exactly ONE read-only syscall arm,
     # __BIONIC__ guard (glibc Linux behavior unchanged), no setrlimit or
     # prlimit64 change, no KILL/TRAP disposition changes. VLOG marker gives
@@ -578,14 +587,17 @@ void* TermuxPrewarmStackTop() {
 #if defined(__BIONIC__)
     // ''' + R13_MARKER + ''' bionic lp64 getrlimit() is a raw syscall
     // (SYSCALLS.TXT getrlimit|getrlimit64), while glibc routes getrlimit()
-    // through prlimit64 (allowed above). GPU-mode viz's
-    // Display::DrawAndSwap -> RecordFDUsageUMA -> GatherFDStats calls
-    // getrlimit(RLIMIT_NOFILE) every 18000 frames; the Linux baseline policy
-    // classifies getrlimit as IsGlobalProcessEnvironment -> CrashSIGSYS, so
-    // the GPU process dies repeatedly and two deaths fatal the browser
+    // through prlimit64 (allowed above). DISPLAY_COMPOSITOR (--use-gl=disabled)
+    // viz's Display::DrawAndSwap -> RecordFDUsageUMA -> GatherFDStats calls
+    // getrlimit(RLIMIT_NOFILE) every 18000 DrawAndSwap frames; the Linux
+    // baseline policy classifies getrlimit as IsGlobalProcessEnvironment ->
+    // CrashSIGSYS, so the GPU process dies repeatedly. Linux
+    // GetFallbackCrashLimit()==3: the 3rd counted crash reaches the limit and,
+    // with DISPLAY_COMPOSITOR as the last fallback mode, the browser FATALs
     // ("GPU process isn't usable. Goodbye."). Upstream BaselinePolicyAndroid
-    // allows getrlimit unconditionally and every other Linux process policy
-    // (renderer/utility/service/cdm/print-compositor) allows it; allow the
+    // allows getrlimit unconditionally; renderer/utility/service/cdm/
+    // print-compositor Linux policies explicitly allow it (audio/network/
+    // hardware-video have no arm and fall through to baseline). Allow the
     // read-only call in the GPU policy on Bionic only. Scope: one syscall
     // arm, no setrlimit/prlimit64 change, GPU policy only.
     case __NR_getrlimit:
