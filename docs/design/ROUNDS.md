@@ -2219,10 +2219,54 @@ saved caches (sccache 78,630 files / 3.4 GB). Attempt 2 run **`50887788032`**
 reason=inputs-changed-revision-build`, target **`159.0.8154.112-2`** (rev 2),
 `port_sha` `78b89fd2ce67a038`, signature **`cfdec91b9ed0e1ed`**, termux
 `eccc43a0…`, recipe `ab2e18d3…`, host `52775616…`; probe 20:06:40→20:06:50Z;
-gate 20:06:56→20:08:03Z; build **20:08:08→[PENDING]Z**; outcome/auto-promotion
-`[PENDING]` → validated `159.0.8154.112-2` (deb sha `[PENDING]`, ci run
-50887788032); release `[PENDING]`; APT `[PENDING]`; next-daily skip `[PENDING]`.
+gate 20:06:56→20:08:03Z (harness [64]-[68] PASS incl. `[68] R13 contract suite
+(25 checks)`); build **20:08:08→20:51:57Z = 43 min 49 s**, success; build log
+shows R13 `APPLIED` include/arm + `VERIFIED` scope intact, package gates loop
+includes `R13`. Outcome 20:52:04→20:52:17Z: `result.json` success/stage ok,
+deb sha `4da6bd8a…`; **auto-promotion 20:52:11Z** → validated
+`159.0.8154.112-2` (signature `cfdec91b9ed0e1ed`, deb sha256
+`4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81`, ci run
+`50887788032`; policy note: no device test executed). **Publish Pre-release
+`50896427998`** (created 20:52:20Z; job 20:52:35→20:53:47Z): release
+`chromium-sandboxed-v159.0.8154.112-2` published **20:53:43Z** — deb
+163,552,568 B sha `4da6bd8a…`; `SHA256SUMS.txt` 200 B sha `23c85842…`;
+`build-manifest.json` 1,058 B sha `e982aae3…` (source commit
+`40abb4ec8eb7faaa65afdb7617b4514d0e399fef`, termux `eccc43a0…`, sig
+`cfdec91b9ed0e1ed`, ci run `50887788032`, device verification NOT VERIFIED);
+body CI VERIFIED — DEVICE NOT VERIFIED. **Publish APT `50896709369`** (created
+20:53:50Z; publish 20:54:11→20:54:34Z; deploy 20:54:42→20:54:51Z "Reported
+success!"): live `InRelease` Date 20:54:25Z, 733 B sha `ad2a43b8…`; `Packages`
+564 B sha `8368f32a…`; `Packages.gz` 400 B sha `badedf65…`; `Installed-Size:
+668900`; deb sha `4da6bd8a…`; previous 112 entry rotated out (`MAX_DEBS: 3`).
+**Idempotent skip:** follow-up `workflow_dispatch` `50897923227` (21:00:21Z)
+→ `action=skip reason=identical-inputs-already-built`; build/outcome skipped;
+Publish Pre-release `50897999057` no-op (`SKIP_REMAIN=true`), Publish APT
+`50898093421` no-op (`site matches local Packages -> skip`, "nothing to
+deploy", deploy skipped); scheduled next daily (12-22 00:23Z) not yet run at
+report time.
 
-**Device verification / issues.** `[PENDING: install, --version, binary marker,
-post-fix initial-GPU run, issue #72 close]`.
+**Device verification / issues.** `159.0.8154.112-2` installed 2026-12-22
+05:57 KST via `apt-get update` + `--only-upgrade chromium-sandboxed` (164 MB
+from the APT site); dpkg `ii 159.0.8154.112-2`; `chromium-sandboxed --version`
+→ `Chromium 159.0.8154.112`; `apt-cache policy` single `*** 159.0.8154.112-2
+500` node; no chromium upgradable; installed `chrome` contains
+`Termux seccomp-only r13-gpu-rlimit: getrlimit allow active`; user pid 20795
+still old-binary (restart required) and user profile untouched. Post-fix
+isolated-profile fast run (`gpu-repro/postfix/`, 06:05:04 KST, RUN=5 flags +
+`--enable-logging=stderr --v=1`): **initial GPU child 32711** (`filters=2`,
+single-threaded, pid unchanged and alive at stop ~06:11:1x), page frames
+42,090@62 s → 114,180@185 s → 219,090@313 s → 256,830@357 s; **0** matches for
+`seccomp-sigsys`/`nr=0xa3 arg1=0x7`/`sigsys_handlers.cc:**CRASHING**`/`GPU
+process exited unexpectedly`/`GPU process isn't usable`; 0 pending dumps;
+browser alive; user `Crash Reports/pending` count 22 unchanged; R13 VLOG
+marker 4 lines (GPU 32711 06:05:05.163708/164051 + on-device-model utility
+29184 06:08:05.227750/228296, same `GpuProcessPolicy` arm); window crops at
+06:09:06: f=161,070→178,740 3 s later, `compare -metric AE`=10,910.2 (0.0682),
+threshold-0 diff **23,759/159,874 px (14.9%)**, bbox 314x317+67+9. Pre-fix
+RUN=5 died +48.77 s at ~29–33k frames; post-fix initial GPU survived ~+360 s
+and 200k+ frames (≥3x the pre-fix death point; ≥2x 18,000 DrawAndSwap).
+Optional natural RUN=6-style run (`--use-gl=disabled` only, 30 fps) in
+`gpu-repro/postfix-natural/`: `[PENDING: initial GPU child alive >=700 s, no
+dump/fatal, window advancing]`. Issue #72: `[PENDING: closed after
+verification]`.
 Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.

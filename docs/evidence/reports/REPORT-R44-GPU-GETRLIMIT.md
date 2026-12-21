@@ -260,21 +260,118 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
     signature **`cfdec91b9ed0e1ed`**, `termux_ref`
     `eccc43a096a06dbad82d147e6894e516c8b80bb5`, `recipe_sha`
     `ab2e18d382a51fe3`, `host_sha` `52775616f4befcd9`;
-  * gate 20:06:56→20:08:03Z; build **20:08:08→[PENDING: end]Z** = `[PENDING:
-    duration]`;
-  * outcome/auto-promotion: `[PENDING: time]` → validated baseline
-    `159.0.8154.112-2`, signature `cfdec91b9ed0e1ed`, deb sha256
-    `[PENDING]`, ci run `50887788032`; no device test executed by policy;
-  * Publish Pre-release: `[PENDING: run id/time/tag/assets]`;
-  * Publish APT: `[PENDING: run id/deploy/site hashes]`;
-  * next daily skip: `[PENDING: run id/result]`.
-* Expected release tag: `chromium-sandboxed-v159.0.8154.112-2`
-  (`[PENDING: confirm]`); expected release body CI VERIFIED — DEVICE NOT
-  VERIFIED.
+  * gate 20:06:56→20:08:03Z (R13 harness [64]-[68] PASS in the gate log, incl.
+    `[68] R13 contract suite (25 checks)`); build **20:08:08→20:51:57Z =
+    43 min 49 s**, success; build log shows `[APPLIED] R13 logging include
+    (Bionic)`, `[APPLIED] R13 bionic getrlimit GPU allow`, `[VERIFIED] R13
+    GPU-only bionic getrlimit allow; scope intact`, and package gates loop
+    `for r in R1 R2 R3 R4 R5 R7 R9a R10 R11 R12 R13`;
+  * outcome 20:52:04→20:52:17Z: `result.json` `{"success":true,"stage":"ok",
+    "ci_run":50887788032,"deb_sha256":
+    "4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81"}`;
+    **auto-promotion 20:52:11Z** (`AUTO-PROMOTE: promoted 159.0.8154.112-2
+    sig=cfdec91b9ed0e1ed`) → validated baseline **`159.0.8154.112-2`**
+    (signature `cfdec91b9ed0e1ed`, deb sha256
+    `4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81`,
+    ci run `50887788032`, `port_sha` `78b89fd2ce67a038`, termux
+    `eccc43a0…`); auto-promotion note: maintainer policy 2026-12-06, no
+    device test executed;
+  * **Publish Pre-release** run `50896427998` (created 20:52:20Z; job
+    20:52:35→20:53:47Z): release **`chromium-sandboxed-v159.0.8154.112-2`**
+    published **2026-12-21T20:53:43Z** — assets
+    `chromium-sandboxed_159.0.8154.112-2_aarch64.deb` (**163,552,568 B**,
+    sha256 `4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81`),
+    `SHA256SUMS.txt` (200 B, sha256
+    `23c8584204d13f63dcc179f9e9600b66967622302c2faf4e0f9f0fb872d6df82`),
+    `build-manifest.json` (1,058 B, sha256
+    `e982aae3dd1d6a80f8a7639c2260b9c600c64231b27fdfaa53bc9efc57db75ab`;
+    source commit `40abb4ec8eb7faaa65afdb7617b4514d0e399fef`, termux sha
+    `eccc43a0…`, signature `cfdec91b9ed0e1ed`, ci run `50887788032`,
+    build timestamp `2026-12-21T20:06:46Z`, device verification
+    `NOT VERIFIED FOR THIS BUILD`); body starts **CI VERIFIED — DEVICE NOT
+    VERIFIED**;
+  * **Publish APT** run `50896709369` (created 20:53:50Z; publish job
+    20:54:11→20:54:34Z; deploy job 20:54:42→20:54:51Z, "Reported success!";
+    freshness check published because the live `Packages` differed): live
+    site serves **159.0.8154.112-2**: `InRelease` Date
+    **2026-12-21T20:54:25Z** (733 B, sha256
+    `ad2a43b8de28607ba3360f9c6520b5e73bf4da80ba291b4f5b15775a9c933522`),
+    `Packages` **564 B** sha256
+    `8368f32ac2c05a9049896b3f51883fc90708693de7480a3567138257779fbccc`,
+    `Packages.gz` **400 B** sha256
+    `badedf65f0b2654c0c5077f97bdecc00127d6ba9b21bcb72e53507e01fb2f6cc`,
+    `Installed-Size: 668900`, `Size: 163552568`, deb sha
+    `4da6bd8a…`, single `159.0.8154.112-2` entry (previous `-2`/112 entries
+    rotated out; `MAX_DEBS: 3` policy; publish log lists the generated
+    `Packages` and deploy preview `false`);
+  * **idempotent skip verified** by a follow-up `workflow_dispatch` run
+    **`50897923227`** (2026-12-21T21:00:21Z, `dry_run=false`): probe
+    21:00:36Z → **`action=skip reason=identical-inputs-already-built`**;
+    build/outcome jobs skipped; **Publish Pre-release `50897999057`**
+    (21:00:43Z) no-op (`SKIP_REMAIN=true`, provenance `ledger gate` ok,
+    "no-op: nothing to publish"), **Publish APT `50898093421`**
+    (21:01:10Z) no-op (`site matches local Packages -> skip`; "site already
+    matches generated Packages for 159.0.8154.112-2 (4da6bd8a…) — nothing to
+    deploy"; deploy skipped). The scheduled next daily (12-22 00:23Z / 09:23
+    KST) had not run at report time; it uses the same decision path and is
+    expected to skip identically.
 
 ## Device verification (main device, isolated profile)
 
-`[PENDING: install/version/binary marker/post-fix RUN=5-style result]`
+* **Install (2026-12-22 05:57 KST):** `apt-get update` + `apt-get install -y
+  --only-upgrade chromium-sandboxed` fetched 164 MB from
+  `https://ytoaa.github.io/termux-chromium-sandbox stable/main aarch64` and
+  upgraded `159.0.8154.112` → **`159.0.8154.112-2`** (dpkg `ii
+  chromium-sandboxed 159.0.8154.112-2`); `chromium-sandboxed --version` →
+  `Chromium 159.0.8154.112`; `apt-cache policy` → single
+  `*** 159.0.8154.112-2 500` node (repo 500 + dpkg 100); `apt list
+  --upgradable` has no chromium entry; installed `chrome` binary contains
+  `Termux seccomp-only r13-gpu-rlimit: getrlimit allow active` (strings, 1
+  occurrence). The live user Chromium (pid 20795) is still the old process on
+  the old binary mapping; it must be restarted to load `-2`. User profile /
+  `~/.config/chromium-sandboxed/Crash Reports/pending` (22 files) were not
+  touched.
+* **Post-fix isolated-profile run (`gpu-repro/postfix/`, RUN=5 flags):**
+  launch **06:05:04 KST** (browser 32667, window `GPU-REPRO-ONLY-P`, flags
+  under test exactly `--use-gl=disabled --disable-frame-rate-limit
+  --disable-gpu-vsync`; extra `--enable-logging=stderr --v=1` for the marker).
+  **Initial GPU child pid 32711** (parent 32677, `--no-zygote-sandbox` zygote)
+  had `Seccomp_filters: 2`, single-threaded (`VizCompositorTh`; no
+  `GpuWatchdog`/`chrome:gl0`/`WSI`), 0 EGL errors; PID unchanged and alive at
+  every sample through 06:09:06 (et=04:11) and alive at stop (~06:11:1x);
+  `Seccomp_filters` re-checked = 2 at the end. Page frames/elapsed:
+  06:06:06 el=62 s f=42,090; 06:06:46 el=102 s f=61,830; 06:07:26 el=142 s
+  f=81,600; **06:08:09 el=185 s f=114,180**; 06:09:06 el=242 s f=161,070;
+  06:10:17 el=313 s f=219,090; monitor 06:11:02 el=357 s f=256,830. Both
+  acceptance thresholds (≥90,000 page frames AND ≥120 s) were met by 06:08:09
+  at the latest (90k crossed between 06:07:26 and 06:08:09, i.e. ≥160 s).
+  Log: **0** matches for `seccomp-sigsys`, `nr=0xa3 arg1=0x7`,
+  `sigsys_handlers.cc:**CRASHING**`, `GPU process exited unexpectedly`,
+  `GPU process isn't usable`; **0 pending dumps**; browser 32667 alive; user
+  `Crash Reports/pending` count 22 in every sample and user `settings.dat`
+  mtime `1797876271` unchanged.
+  **R13 runtime marker captured (4 lines):** 2 from GPU child 32711 at
+  06:05:05.163708/164051 — `[32711:32711:1222/060505.163708:VERBOSE1:
+  ../src/sandbox/policy/linux/bpf_gpu_policy_linux.cc:144] Termux seccomp-only
+  r13-gpu-rlimit: getrlimit allow active` (the VLOG arm ran in the GPU policy);
+  2 more from pid 29184 at 06:08:05.227750/228296 — the on-device-model
+  utility child (parent 32677, `--type=zygote --no-zygote-sandbox`,
+  `Seccomp_filters: 2`, log `Activated seccomp-bpf sandbox for process type:
+  utility`; it also evaluates `GpuProcessPolicy` → same R13 arm; benign, not a
+  GPU launch).
+  **Window keeps presenting:** crops at 06:09:06 (473x338 at X=855,Y=562):
+  title_A f=161,070 → title_B f=178,740 3 s later; ImageMagick
+  `compare -metric AE` = 10,910.2 (0.0682 normalized); threshold-0 pixel diff
+  = **23,759 / 159,874 px (14.9%)** differ; diff bbox 314x317+67+9 (large
+  animated region). Images: `end-crop-a.png`, `end-crop-b.png`,
+  `root-end-a.png`, `root-end-b.png`.
+  Pre-fix RUN=5 died at +48.77 s (~29–33k page frames); the post-fix initial
+  GPU child survived ~+360 s and 200k+ page frames with no trap, no dump and no
+  fallback — i.e. it passed the pre-fix death point by ≥3× and the 18,000
+  DrawAndSwap threshold by multiple multiples.
+* **Optional natural RUN=6-style run** (`--use-gl=disabled` only, 30 fps;
+  `gpu-repro/postfix-natural/`): `[PENDING: initial GPU child pid/filters,
+   elapsed >=700 s, frames, dumps/fatal, window advancing]`
 
 ## Evidence
 
@@ -293,7 +390,10 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   `gpu-repro/run3|run4|run5|run6|run7` and `gpu-repro/REPRO-MEMO.md`;
   large multi-MB logs were not copied.
 * Post-fix verification: `chromium-evidence/r44/postfix-verify/`
-  (`[PENDING]`), raw under `gpu-repro/postfix/`.
+  (launch-info, `gpu-initial.txt`, monitor.log, chrome.log, anim.html,
+  `end-crop-a/b.png`, `root-end-a/b.png`, filter census, empty breakpad
+  listing) + `postfix-natural/` (`[PENDING]`); raw under `gpu-repro/postfix/`
+  and `gpu-repro/postfix-natural/`.
 * Source references (Chromium tag `159.0.8154.112`):
   `sandbox/policy/linux/bpf_gpu_policy_linux.cc`,
   `sandbox/policy/linux/bpf_base_policy_linux.cc`,

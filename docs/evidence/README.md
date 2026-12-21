@@ -32,26 +32,50 @@ the repository is self-explanatory without that workspace.
   #72 (R13 incident; `[PENDING: closed after post-fix verification]`). Issue
   #68 closed as superseded (2026-12-21).
 * **Validated baseline = 159.0.8154.112-2** (`maintenance-state:state.json`,
-  auto-promoted `[PENDING]`), signature `cfdec91b9ed0e1ed`, deb sha256
-  `[PENDING]`, ci run `50887788032`; the auto-promotion note states no device
-  test was executed.
+  auto-promoted **2026-12-21T20:52:11Z**), signature `cfdec91b9ed0e1ed`, deb
+  sha256 `4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81`,
+  ci run `50887788032`; the auto-promotion note states no device test was
+  executed.
 * **Published pre-release**: `chromium-sandboxed-v159.0.8154.112-2`
-  (`[PENDING: published time]`), assets deb (`[PENDING: size]`, sha
-  `[PENDING]`) + SHA256SUMS + build-manifest (source commit `[PENDING]`,
-  termux sha `eccc43a0…`, signature `cfdec91b9ed0e1ed`); deb sha matches the
-  validated state.
+  (published **2026-12-21T20:53:43Z**, run `50896427998`), assets deb
+  (163,552,568 B, sha `4da6bd8a…`) + `SHA256SUMS.txt` (200 B) +
+  `build-manifest.json` (1,058 B; source commit
+  `40abb4ec8eb7faaa65afdb7617b4514d0e399fef`, termux sha `eccc43a0…`,
+  signature `cfdec91b9ed0e1ed`); deb sha matches the validated state; body
+  CI VERIFIED — DEVICE NOT VERIFIED.
 * **APT repository**: signed repo at
   `https://ytoaa.github.io/termux-chromium-sandbox/` (key
   `319FA67829EC72F866C1FFE2B16502EAD105DD3C`). Automatic sync chain:
   `publish-apt.yml` triggers on the publisher's `workflow_run`; the freshness
   check compares the generated `Packages` byte-for-byte with the live site, and
   `Packages` carries the deb control's apt VersionHash fields (Round 41). Live
-  site now serves **159.0.8154.112**: `Packages` 560 B sha256
-  `52db4f92ff7172aba28094c68e00f775d9961b7bfb1246ded8d5a05173726899`,
-  `InRelease` Date `[PENDING]` (deploy run `[PENDING]`), deb sha `[PENDING]`.
+  site now serves **159.0.8154.112-2**: `Packages` 564 B sha256
+  `8368f32ac2c05a9049896b3f51883fc90708693de7480a3567138257779fbccc`,
+  `Packages.gz` 400 B sha `badedf65…`, `InRelease` Date
+  **2026-12-21T20:54:25Z** (deploy run `50896709369`), `Installed-Size:
+  668900`, deb sha `4da6bd8a…`. A follow-up skip run `50897923227` (21:00:21Z)
+  logged `site matches local Packages -> skip` (Publish APT `50898093421`
+  no-op) and Publish Pre-release `50897999057` no-op (`SKIP_REMAIN=true`).
   The **main device** has the repo key/source and **159.0.8154.112-2**
-  installed (`[PENDING: apt-cache policy / --version]`); `apt list
-  --upgradable` is empty.
+  installed (2026-12-22 05:57 KST; `apt-cache policy` single
+  `*** 159.0.8154.112-2 500` node, `apt list --upgradable` has no chromium
+  entry, `chromium-sandboxed --version` → `Chromium 159.0.8154.112`, binary
+  contains `Termux seccomp-only r13-gpu-rlimit: getrlimit allow active`); live
+  user pid 20795 is still the old mapping and must be restarted to load `-2`.
+* **Post-fix isolated-profile verification (R44, 2026-12-22 06:05 KST):** fast
+  RUN=5-style run in `gpu-repro/postfix/`: initial GPU child **32711**
+  (`Seccomp_filters: 2`, single-threaded) stayed alive with unchanged PID
+  through ~+360 s and 200k+ page frames (pre-fix RUN=5 died at +48.77 s /
+  ~29–33k frames); **0** `seccomp-sigsys`/`nr=0xa3 arg1=0x7`/
+  `sigsys_handlers.cc:**CRASHING**`/`GPU process exited unexpectedly`/
+  `GPU process isn't usable` lines; 0 pending dumps; R13 VLOG marker captured
+  in the GPU child (`bpf_gpu_policy_linux.cc:144`, 2 lines at 06:05:05, plus 2
+  from the on-device-model utility child which also evaluates
+  `GpuProcessPolicy`); window crops at 06:09:06 differ by 23,759/159,874 px
+  (14.9%, `compare -metric AE`=10,910.2) while the title counter advanced
+  161,070→178,740. Evidence: `chromium-evidence/r44/postfix-verify/` +
+  `postfix-natural/` (`[PENDING]` optional natural run); report
+  [REPORT-R44-GPU-GETRLIMIT.md](reports/REPORT-R44-GPU-GETRLIMIT.md).
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
   `Publish Pre-release` publishes the pre-release after its ledger/artifact/
@@ -77,10 +101,11 @@ the repository is self-explanatory without that workspace.
   stayed at `159.0.8154.112` and no candidate/issue was created. Attempt 2 run
   **`50887788032`** (dispatched 20:06:32Z on `40abb4e`): decide
   `inputs-changed-revision-build`, signature `cfdec91b9ed0e1ed`, build
-  `[PENDING: 20:08:08→end]`, outcome/auto-promotion `[PENDING]`, release
-  `[PENDING]`, APT `[PENDING]`. R44 repro evidence: `chromium-evidence/r44/`.
-  Current open issues: #62 (cache pool 9 GB / 7 entries), #12 (plus #72 until
-  post-fix verification).
+  **20:08:08→20:51:57Z = 43 min 49 s**, auto-promotion **20:52:11Z**, release
+  **20:53:43Z**, APT deploy **20:54:25Z** (`InRelease` Date), idempotent skip
+  run `50897923227` (21:00:21Z) with Publish Pre-release/APT no-ops. R44 repro
+  evidence: `chromium-evidence/r44/`. Current open issues: #62 (cache pool
+  9 GB / 7 entries), #12 (plus #72 until post-fix verification).
 * Known limits: historical-commit release targets require a
   `TCS_RELEASE_WORKFLOWS_TOKEN` secret (the stale one was deleted on
   2026-12-06); the 12/12 cold cache-warm build hit the 240-minute guard
