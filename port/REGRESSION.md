@@ -246,8 +246,12 @@ Required evidence in one sitting (else candidate = FAIL, no promotion):
 6. Security census per-process: browser 1 / zygote 1 / renderer
    Seccomp=2 Seccomp_filters=2 NoNewPrivs=1 (every renderer, every
    trial); GPU + network utility re-measured and reported vs the
-   R11-known state (GPU BPF not engaged = pre-existing WARN, OUT of R12
-   scope); P2b causality control still flips renderer 2->1.
+   R11-known state (GPU BPF not engaged in the multi-threaded default-GL
+   init observed then = pre-existing WARN, OUT of R12 scope; R44 correction:
+   the single-threaded DISPLAY_COMPOSITOR/`--use-gl=disabled` GPU init DOES
+   install GpuProcessPolicy — `Seccomp_filters: 2` — which is the R13
+   getrlimit incident mode, see docs/design/ROUNDS.md Round 44);
+   P2b causality control still flips renderer 2->1.
 7. Block-matrix integrity: live SIGSYS trap controls still fire and
    survive (openat/sched_getparam -> handler -> rt_sigreturn); the ten
    dangerous arm64 syscalls keep their documented deny path (static

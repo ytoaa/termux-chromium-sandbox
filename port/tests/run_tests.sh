@@ -497,10 +497,10 @@ blk=$(sed -n '/case __NR_getrlimit:/,/^#endif/p' "$GP")
   && pass "[67] R13 scope: 1 arm, VLOG marker, allow-only, no disposition change" \
   || fail "[67] R13 scope guard"
 
-# [68] R13 standalone contract suite (23 checks incl. tamper negatives).
+# [68] R13 standalone contract suite (25 checks incl. tamper negatives).
 out=$(python3 "port/tests/r13_gpu_getrlimit_test.py" 2>&1); got=$?
-[ "$got" -eq 0 ] && echo "$out" | grep -q '^R13-TESTS PASS=23 FAIL=0$' \
-  && pass "[68] R13 contract suite (23 checks)" \
+[ "$got" -eq 0 ] && echo "$out" | grep -q '^R13-TESTS PASS=25 FAIL=0$' \
+  && pass "[68] R13 contract suite (25 checks)" \
   || { fail "[68] R13 contract suite"; printf '%s\n' "$out" | tail -40; }
 
 # [52] cache-layer suites (perf/ci-cache-layers): dep-cache contract,
