@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cache-layer tests (perf/ci-cache-layers): dependency cache integration
 contract, preflight fail-fast/whitelist, prune caps, deb-reuse fail-closed
-gates, node24 protection, R12 policy immutability. No docker, no network
+gates, node24 protection, R12/R13 policy immutability. No docker, no network
 except localhost servers. Exits non-zero on any FAIL."""
 import hashlib
 import http.server
@@ -300,14 +300,28 @@ ok("T14 runner/node24 & permission protections intact", not hits, str(hits))
 rm_local = re.search(r"rm -rf[^\n]*/usr/local", code_txt)
 ok("T14b /usr/local never rm-ed", rm_local is None)
 
-# ---------- T15: R12 policy immutability ----------
+# ---------- T15: R12/R13 policy immutability ----------
 _b5_ok = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", "bae5316^{commit}"],
                         capture_output=True).returncode == 0
+# R13 (2026-12-22) advances the policy-pin baseline from bae5316 (R12 era)
+# to the R13 code commit: R12's renderer fixture stays byte-unchanged since
+# bae5316, and the R13 GPU-policy fixture + contract ledger stay byte-unchanged
+# since the R13 base commit. Future policy changes must re-baseline here under
+# review (same convention as bae5316 when R12 landed).
+_R13_BASE = "65b6c71"
+_r13_ok = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", _R13_BASE + "^{commit}"],
+                         capture_output=True).returncode == 0
 diffp = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", "bae5316..HEAD", "--",
-                        "port/tests/fixtures/sandbox/policy/linux/bpf_renderer_policy_linux.cc",
-                        "port/port.toml"], capture_output=True, text=True).stdout.strip() if _b5_ok else ""
-ok("T15 R12 policy fixture + port.toml byte-unchanged on this branch",
+                        "port/tests/fixtures/sandbox/policy/linux/bpf_renderer_policy_linux.cc"],
+                       capture_output=True, text=True).stdout.strip() if _b5_ok else ""
+ok("T15a R12 renderer policy fixture byte-unchanged since bae5316",
    (not _b5_ok) or diffp == "", diffp if _b5_ok else "skipped on shallow checkout (verified on full clone)")
+diffp13 = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", _R13_BASE + "..HEAD", "--",
+                          "port/tests/fixtures/sandbox/policy/linux/bpf_gpu_policy_linux.cc",
+                          "port/port.toml"], capture_output=True, text=True).stdout.strip() if _r13_ok else ""
+ok("T15b R13 GPU policy fixture + port.toml byte-unchanged since the R13 baseline",
+   (not _r13_ok) or diffp13 == "",
+   diffp13 if _r13_ok else "skipped: R13 baseline not reachable (shallow checkout / pre-baseline)")
 # Round 25 audit refinement: port/chromium_sandbox_port.py is pinned at the
 # AST level over the SECURITY-RELEVANT sections (R*_OLD/R*_NEW rule bodies,
 # marker constants, apply/verify/replace_once). Non-rule helpers may be
@@ -353,20 +367,20 @@ def _apply_rule_order(src: str) -> list:
                     order.append(call.args[1].value)
     return order
 
-_old_src = subprocess.run(["git", "-C", str(ROOT), "show", "bae5316:port/chromium_sandbox_port.py"],
-                          capture_output=True, text=True).stdout if _b5_ok else ""
+_old_src = subprocess.run(["git", "-C", str(ROOT), "show", _R13_BASE + ":port/chromium_sandbox_port.py"],
+                          capture_output=True, text=True).stdout if _r13_ok else ""
 _new_src = (ROOT / "port/chromium_sandbox_port.py").read_text()
-ok("T15d port.py rule constants (shape-independent) + markers + verify/replace_once AST-identical to bae5316",
-   (not _b5_ok) or (bool(_old_src) and _rule_digest(_old_src) == _rule_digest(_new_src)),
-   "skipped on shallow checkout (verified on full clone)" if not _b5_ok else "digest drift")
+ok("T15d port.py rule constants (shape-independent) + markers + verify/replace_once AST-identical to the R13 baseline",
+   (not _r13_ok) or (bool(_old_src) and _rule_digest(_old_src) == _rule_digest(_new_src)),
+   "skipped: R13 baseline not reachable (shallow checkout / pre-baseline)" if not _r13_ok else "digest drift")
 # Round 32: rule LABELS may be clarified (R8 gained a fork-safe predicate), but
 # the R-id ORDER and the number of applied rules must not change.
 def _rule_ids(src: str) -> list:
     return [n.split()[0] for n in _apply_rule_order(src)]
-ok("T15d2 apply() R-id patch order and rule count unchanged vs bae5316 (labels may be clarified)",
-   (not _b5_ok) or (bool(_old_src) and _rule_ids(_old_src) == _rule_ids(_new_src)),
-   "skipped on shallow checkout" if not _b5_ok else
-   f"old={_rule_ids(_old_src) if _b5_ok else []}")
+ok("T15d2 apply() R-id patch order and rule count unchanged vs the R13 baseline (labels may be clarified)",
+   (not _r13_ok) or (bool(_old_src) and _rule_ids(_old_src) == _rule_ids(_new_src)),
+   "skipped: R13 baseline not reachable (shallow checkout / pre-baseline)" if not _r13_ok else
+   f"old={_rule_ids(_old_src) if _r13_ok else []}")
 
 def _consts(src: str) -> dict:
     """Port class constants, evaluating "..." + R8_MARKER style concatenations."""
@@ -405,7 +419,7 @@ r8b_ok = (isinstance(_new_k.get("R8B_NEW"), str)
           and _new_k["R8B_NEW"].count("TermuxPrewarmStackTop") == 1
           and "cached_main_top" not in _new_k["R8B_NEW"])
 ok("T15e R8 security semantics: anchors unchanged, 157 variant keeps one bionic-guarded fork-safe main-thread cache, prewarm portable",
-   (not _b5_ok)
+   (not _r13_ok)
    or (_same_156 and r8b_ok
        and isinstance(_new_k.get("R8A_OLD_157"), str)
        and "uintptr_t GetStackTop()" in _new_k["R8A_OLD_157"]
@@ -415,7 +429,7 @@ ok("T15e R8 security semantics: anchors unchanged, 157 variant keeps one bionic-
        and v157.count("cached_main_top") == 4              # decl + early read + return + store
        and "case __NR_" not in v157                        # never a syscall policy change
        and "Allow()" not in v157),
-   "skipped on shallow checkout" if not _b5_ok else
+   "skipped: R13 baseline not reachable (shallow checkout / pre-baseline)" if not _r13_ok else
    f"same156={_same_156} r8b={r8b_ok} guards={v157.count('#if defined(__BIONIC__)')}")
 
 # ---------- T16: inner script + watchdog ----------
