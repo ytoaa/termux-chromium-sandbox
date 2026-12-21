@@ -6,7 +6,7 @@ the repository is self-explanatory without that workspace.
 
 | file | content |
 |---|---|
-| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R43) |
+| [EVIDENCE-LEDGER.md](EVIDENCE-LEDGER.md) | round-by-round evidence ledger (R12 → R44) |
 | [reports/REPORT-R32-DEVICE-MATRIX.md](reports/REPORT-R32-DEVICE-MATRIX.md) | 157 device matrix: root causes, fixes, testbed PASS with measurement limits |
 | [reports/REPORT-R33-UPSTREAM157-R8.md](reports/REPORT-R33-UPSTREAM157-R8.md) | upstream-157 R8 shape fix, cold/warm measured builds, artifact identity |
 | [reports/REPORT-R34-CLEANUP.md](reports/REPORT-R34-CLEANUP.md) | branch/PR/issue/cache cleanup execution |
@@ -20,37 +20,68 @@ the repository is self-explanatory without that workspace.
 | [reports/REPORT-R41-APT-METADATA.md](reports/REPORT-R41-APT-METADATA.md) | `pkg up` diagnosis: per-device repo setup + Packages VersionHash metadata fix (same-version upgrade loop) |
 | [reports/REPORT-R42-AUTORETRY.md](reports/REPORT-R42-AUTORETRY.md) | blocked 159.0.8154.107 build: timeout root cause, refused retry while upstream mid-bump, escaped-log + timeout auto-retry fix |
 | [reports/REPORT-R43-112.md](reports/REPORT-R43-112.md) | 159.0.8154.112 auto-built (77 min), auto-promoted, pre-release published, APT deployed; main device on 112; #68 closed as superseded |
+| [reports/REPORT-R44-GPU-GETRLIMIT.md](reports/REPORT-R44-GPU-GETRLIMIT.md) | GPU-process seccomp SIGSYS on raw `getrlimit(RLIMIT_NOFILE)` (`nr=0xa3 arg1=0x7`) incident, R13 allow in `GpuProcessPolicy`, isolated-profile repro RUN=3/4/5/6/7, 159.0.8154.112-2 build/release/APT and post-fix verification |
 
-## Latest state snapshot (as of Round 43, 2026-12-21)
+## Latest state snapshot (as of Round 44, 2026-12-22)
 
-* `main` = `eb74c1d` (build source commit for 112; PR #69 `02d16bd` + PR #70
-  docs), branch protection requires `selftest`. Remote branches 2 (`main`,
-  `maintenance-state`); 0 open PRs. Open issues: #12 (operational tracker), #62
-  (cache warning; latest comment 2026-12-20: pool 9 GB / 7 entries, 8 GB
-  warning, 10 GB hard limit). Issue #68 closed as superseded (2026-12-21).
-* **Validated baseline = 159.0.8154.112** (`maintenance-state:state.json`,
-  auto-promoted 2026-12-20T06:39:12Z), signature `3a6260af1a6495ca`, deb sha256
-  `6fd2eacf8309571998839345a82159522b4b2a6688347b02c5edb51137cf541a`, ci run
-  `50585401444`; the auto-promotion note states no device test was executed.
-* **Published pre-release**: `chromium-sandboxed-v159.0.8154.112`
-  (2026-12-20T06:39:59Z), assets deb (163,563,172 B) + SHA256SUMS +
-  build-manifest (source commit `eb74c1d`, termux sha `6fdeea4a…`, signature
-  `3a6260af1a6495ca`); deb sha matches the validated state.
+* `main` = `40abb4e` (merge of PR #74 audit wording fix; PR #73 `be6baaf` is
+  the R13 code merge; build source for `159.0.8154.112-2`), branch protection
+  requires `selftest`. Remote branches 2 (`main`, `maintenance-state`); 0 open
+  PRs. Open issues: #12 (operational tracker), #62 (cache warning; latest
+  comment 2026-12-20: pool 9 GB / 7 entries, 8 GB warning, 10 GB hard limit),
+  #72 (R13 incident; closed 2026-12-22 with fix/build/install/post-fix
+  verification evidence). Issue
+  #68 closed as superseded (2026-12-21).
+* **Validated baseline = 159.0.8154.112-2** (`maintenance-state:state.json`,
+  auto-promoted **2026-12-21T20:52:11Z**), signature `cfdec91b9ed0e1ed`, deb
+  sha256 `4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81`,
+  ci run `50887788032`; the auto-promotion note states no device test was
+  executed.
+* **Published pre-release**: `chromium-sandboxed-v159.0.8154.112-2`
+  (published **2026-12-21T20:53:43Z**, run `50896427998`), assets deb
+  (163,552,568 B, sha `4da6bd8a…`) + `SHA256SUMS.txt` (200 B) +
+  `build-manifest.json` (1,058 B; source commit
+  `40abb4ec8eb7faaa65afdb7617b4514d0e399fef`, termux sha `eccc43a0…`,
+  signature `cfdec91b9ed0e1ed`); deb sha matches the validated state; body
+  CI VERIFIED — DEVICE NOT VERIFIED.
 * **APT repository**: signed repo at
   `https://ytoaa.github.io/termux-chromium-sandbox/` (key
   `319FA67829EC72F866C1FFE2B16502EAD105DD3C`). Automatic sync chain:
   `publish-apt.yml` triggers on the publisher's `workflow_run`; the freshness
   check compares the generated `Packages` byte-for-byte with the live site, and
   `Packages` carries the deb control's apt VersionHash fields (Round 41). Live
-  site now serves **159.0.8154.112**: `Packages` 560 B sha256
-  `52db4f92ff7172aba28094c68e00f775d9961b7bfb1246ded8d5a05173726899`,
-  `InRelease` Date 2026-12-20T06:40:23Z (deploy run `50592309077`), deb sha
-  `6fd2eacf…`. A no-op run `50738961056` (12-21) logged `site matches local
-  Packages -> skip` and skipped deploy. The **main device** has the repo
-  key/source and **159.0.8154.112** installed; `apt-cache policy` shows one
-  `*** 159.0.8154.112 500` node (repo 500 + dpkg status 100),
-  `apt list --upgradable` is empty, `chromium-sandboxed --version` →
-  `Chromium 159.0.8154.112`.
+  site now serves **159.0.8154.112-2**: `Packages` 564 B sha256
+  `8368f32ac2c05a9049896b3f51883fc90708693de7480a3567138257779fbccc`,
+  `Packages.gz` 400 B sha `badedf65…`, `InRelease` Date
+  **2026-12-21T20:54:25Z** (deploy run `50896709369`), `Installed-Size:
+  668900`, deb sha `4da6bd8a…`. A follow-up skip run `50897923227` (21:00:21Z)
+  logged `site matches local Packages -> skip` (Publish APT `50898093421`
+  no-op) and Publish Pre-release `50897999057` no-op (`SKIP_REMAIN=true`).
+  The **main device** has the repo key/source and **159.0.8154.112-2**
+  installed (2026-12-22 05:57 KST; `apt-cache policy` single
+  `*** 159.0.8154.112-2 500` node, `apt list --upgradable` has no chromium
+  entry, `chromium-sandboxed --version` → `Chromium 159.0.8154.112`, binary
+  contains `Termux seccomp-only r13-gpu-rlimit: getrlimit allow active`); live
+  user pid 20795 is still the old mapping and must be restarted to load `-2`.
+* **Post-fix isolated-profile verification (R44, 2026-12-22 06:05 KST):** fast
+  RUN=5-style run in `gpu-repro/postfix/`: initial GPU child **32711**
+  (`Seccomp_filters: 2`, single-threaded) stayed alive with unchanged PID
+  through the last-alive sample 06:11:23 el=379 s / **274,950 page frames**
+  (pre-fix RUN=5 died at +48.77 s / ~29–33k frames; ≈7.8× death time, ≈8×
+  page frames); **0** `seccomp-sigsys`/`nr=0xa3 arg1=0x7`/
+  `sigsys_handlers.cc:**CRASHING**`/`GPU process exited unexpectedly`/
+  `GPU process isn't usable` lines; 0 pending dumps; R13 VLOG marker captured
+  in the GPU child (`bpf_gpu_policy_linux.cc:144`, 2 lines at 06:05:05, plus 2
+  from the on-device-model utility child which also evaluates
+  `GpuProcessPolicy`); window crops at 06:09:06 differ by 23,759/159,874 px
+  (14.9%, `compare -metric AE`=10,910.2) while the title counter advanced
+  161,070→178,740. Evidence: `chromium-evidence/r44/postfix-verify/` +
+  `postfix-natural/` (natural RUN=6-style: launch 06:12:48 KST; initial GPU
+  **425** filters=2 alive through acceptance 06:24:57 el=729 s / 21,810 page
+  frames and stop 06:25:12 el=744 s / 22,290, vs pre-fix +601.3 s death; 0
+  dumps, 0 forbidden lines, end-crop AE=6,973.87, threshold diff 10.7%);
+  report
+  [REPORT-R44-GPU-GETRLIMIT.md](reports/REPORT-R44-GPU-GETRLIMIT.md).
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
   `Publish Pre-release` publishes the pre-release after its ledger/artifact/
@@ -68,18 +99,19 @@ the repository is self-explanatory without that workspace.
   (blob unchanged). Residual old serial/coordinates remain in history, older
   release/archive tags and GitHub PR refs (non-credential; testbed retired).
   One generic model name stays in the T15-pinned `port/port.toml` audit string.
-* **Auto-build status (2026-12-21, Round 43)**: the 107 block (#68) is closed as
-  superseded. Upstream Termux PR #34404 merged 2026-12-19T18:27:32Z and the
-  12-20 daily run `50585401444` built **159.0.8154.112** automatically
-  (`new-upstream-version`, 05:21:50→06:38:56Z = 77 min), auto-promoted at
-  06:39:12Z, published as `chromium-sandboxed-v159.0.8154.112` at 06:39:59Z and
-  deployed to the APT site (InRelease 06:40:23Z). 12-21 daily
-  `50738880753` skipped `identical-inputs-already-built`; Publish Pre-release
-  and Publish APT were no-ops (`site matches`, deploy skipped). Cache warm
-  12-20 `50615622627` ran `warm=yes`. The old blocked entry `dbd3636` stays in
-  `maintenance/state.json` as history only and is inert for the new signature
-  `3a6260af1a6495ca`. Current open issues: #62 (cache pool 9 GB / 7 entries),
-  #12.
+* **Auto-build status (2026-12-22, Round 44)**: the GPU getrlimit incident
+  (#72) is fixed by R13 (PR #73 `be6baaf`) + audit wording correction (PR #74
+  `40abb4e`). Build attempt 1 run `50882995791` (19:40:37Z on `be6baaf`,
+  target `159.0.8154.112-2`, signature `cd56c809…`) was intentionally
+  cancelled at 19:54:50Z so the validated build matches corrected main; state
+  stayed at `159.0.8154.112` and no candidate/issue was created. Attempt 2 run
+  **`50887788032`** (dispatched 20:06:32Z on `40abb4e`): decide
+  `inputs-changed-revision-build`, signature `cfdec91b9ed0e1ed`, build
+  **20:08:08→20:51:57Z = 43 min 49 s**, auto-promotion **20:52:11Z**, release
+  **20:53:43Z**, APT deploy **20:54:25Z** (`InRelease` Date), idempotent skip
+  run `50897923227` (21:00:21Z) with Publish Pre-release/APT no-ops. R44 repro
+  evidence: `chromium-evidence/r44/`. Current open issues: #62 (cache pool
+  9 GB / 7 entries), #12 (plus #72 until post-fix verification).
 * Known limits: historical-commit release targets require a
   `TCS_RELEASE_WORKFLOWS_TOKEN` secret (the stale one was deleted on
   2026-12-06); the 12/12 cold cache-warm build hit the 240-minute guard

@@ -1169,8 +1169,11 @@ Fix (R12, experimental candidate): RendererProcessPolicy::EvaluateSyscall
 gains exactly ONE case arm under #if defined(__BIONIC__) —
 `case __NR_set_tid_address: VLOG(1) << marker; return Allow();` — plus the
 guarded base/logging include. Renderer-only (the observed death site;
-zygote covered by R4, GPU BPF never engages on device, network utility has
-its own policy), no parameter relaxation, no disposition (KILL/TRAP)
+zygote covered by R4, GPU BPF not engaged in the multi-threaded default-GL
+init observed then — R44 correction: the single-threaded
+DISPLAY_COMPOSITOR/--use-gl=disabled GPU init DOES install GpuProcessPolicy
+(`Seccomp_filters: 2`), which is the R13 getrlimit incident mode —
+network utility has its own policy), no parameter relaxation, no disposition (KILL/TRAP)
 change, no other syscall touched. Verifier gates: marker count == 3
 (include+comment+VLOG), approved block verbatim once, set_tid_address arm
 exactly once, guarded include present; contract suite
@@ -2138,3 +2141,143 @@ chromium = chromium-host-tools = 159.0.8154.112.
   retry while upstream mid-bump + 112 evidence); blocked entry `dbd3636` stays
   in state history only, inert for the new signature. Open issues: #62, #12.
 * Report: `docs/evidence/reports/REPORT-R43-112.md`.
+
+## Round 44 — GPU getrlimit SIGSYS incident (R13), repro, rebuild 159.0.8154.112-2
+
+**Incident (2026-12-22 01:57–02:39 KST, main device, Chromium 159.0.8154.112).**
+GPU process repeatedly died with crashpad `seccomp-sigsys nr=0xa3 arg1=0x7`
+(raw `getrlimit(RLIMIT_NOFILE)`); at 02:39:48.780 the browser hit
+`gpu_data_manager_impl_private.cc:387 GPU process isn't usable. Goodbye.` and
+exited, closing the Profile 18 login and Profile 21 Bitwarden windows;
+automation `window disappeared` 02:39:52 and blocked 02:41:41 (exit 4).
+Incident evidence: `chromium-evidence/r44/REPORT-INCIDENT-GPU-CRASH.md` +
+four GPU dumps (`a8147080…` 01:57 count=3, `ee00800e…` 02:30 count=1,
+`f6c17162…` 02:35 count=1, `c9689ae0…` 02:39 count=2) + browser dump
+`a45186f8…` (pid 32031, LOG_FATAL). Independent read-only audit: verdict
+**CONFIRMED** (minidump exception decode = generic `CrashSIGSYS_Handler`;
+`0xa3`=`__NR_getrlimit`, `arg1=7`=`RLIMIT_NOFILE`; GPU BPF installed;
+`--use-gl=disabled` = `DISPLAY_COMPOSITOR` fallback, not automation).
+
+**Root cause.** bionic lp64 `getrlimit()` is a raw syscall stub
+(`SYSCALLS.TXT getrlimit|getrlimit64`), while glibc routes it via `prlimit64`.
+Chromium 159 `GpuProcessPolicy` allows `prlimit64` but has no `getrlimit` arm →
+Linux `BaselinePolicy` (`IsGlobalProcessEnvironment` → `CrashSIGSYS`).
+Post-BPF caller: `Display::DrawAndSwap` → `RecordFDUsageUMA` → `GatherFDStats`
+every `60*60*5 = 18,000` DrawAndSwap frames (`gpu_main.cc` fd-limit calls are
+pre-BPF). GPU BPF is installed only for the single-threaded
+`DISPLAY_COMPOSITOR` (`--use-gl=disabled`) init (`Seccomp_filters: 2`);
+multi-threaded default-GL init skips Chromium BPF non-fatally (`filters=1`) —
+correcting R12's "GPU never engages BPF on device" note. Fatal = **3rd counted
+crash**: Linux `GetFallbackCrashLimit()==3`; the 02:39 dump was launched with
+`--gpu-recent-crash-count=2` (02:30 crash forgiven under the 10-min
+DISPLAY_COMPOSITOR window; 02:35 1→2; 02:39 2→3) → `FallBackToNextGpuMode` →
+empty fallback → `IntentionallyCrashBrowserForUnusableGpuProcess`. Lifetimes
+from minidump MiscInfo: 4376 s (launched 00:44:05; stale count=3 from prior GL
+mode), 2030 s (01:57:01), 268 s, 269 s — frame-driven, not wall clock.
+
+**Reproduction (isolated profile under `gpu-repro/`; user pid 20795/profile
+untouched).** RUN=3 default GL: GPU 11484 filters=1, 29,070 frames/25.5 min,
+0 dumps; RUN=4 default GL + unthrottled: GPU 829 filters=1, 256,590
+frames/600 s, 0 dumps; RUN=5 `--use-gl=disabled` + unthrottled: GPU 25743
+filters=2, crash #1 at +48.77 s (`fb8a2aca…`, count=0), relaunch 28876
+filters=2 alive but window stopped compositing (HUD 33,316 frozen); RUN=6
+`--use-gl=disabled` natural 30 fps: GPU 26860 filters=2, crash #1 `3defb9f3…`
+at +601.3 s (≈18,000 DrawAndSwap, count=0), crash #2 `7dae2388…` +600.98 s
+later (count=1), window recovered between; RUN=7 forced DISPLAY_COMPOSITOR +
+unthrottled: GPU 15021 filters=2, crash #1 `4a921b58…` at +79.96 s, relaunch
+19072 alive, window pixel-frozen. Fatal not captured in isolation: unthrottled
+runs stop compositing after crash #1; natural 601 s gaps are forgiven (10-min
+window → count resets to 1). Incident's ~268 s spacing (≈67/s) kept 3 counted
+crashes inside the window. Evidence: `chromium-evidence/r44/` (`repro-README.md`,
+`REPRO-FILTER-CENSUS.md`, `repro-run3/4/5/6-7/`).
+
+**Fix R13 (PR #73 → `be6baaf`; audit wording PR #74 → `40abb4e`).**
+`port/chromium_sandbox_port.py` adds `R13_MARKER
+"Termux seccomp-only r13-gpu-rlimit:"`, a `__BIONIC__`-guarded `base/logging.h`
+include and exactly one allow arm in `GpuProcessPolicy::EvaluateSyscall`
+between `case __NR_prlimit64:` and `case __NR_memfd_create:`:
+`case __NR_getrlimit: VLOG(1) << marker; return Allow();`. GPU policy only,
+one read-only arm, `__BIONIC__` guard, no `setrlimit`/`prlimit64`/KILL/TRAP
+change; verifier fail-closed on marker count 3 / block / one arm / guard /
+Allow-only / no setrlimit. Not in `BaselinePolicy` (would relax
+audio/network/hardware-video too); only renderer/utility/service/cdm/
+print-compositor explicitly allow it. Fixture pinned to real 159 source sha256
+`559ca504…9663`; R13 suite **25 checks** (incl. fixture sha pin, setrlimit
+negative); harness [64]-[68]; rule lists R13 in workflow/prepare_recipe/F6/
+verification-hardening; T15 baseline `_R13_BASE=3b71873` (R12 fixture still
+`bae5316`); `port/REGRESSION.md` R12 note corrected. PR selftests
+`50878467263` (PR #73) and `50887520946` (PR #74) success; full harness
+**80 PASS / RC=0**; cache 82, verify-hardening 23, F6 41, R12 19.
+
+**Build / release / APT.** Attempt 1 run `50882995791` (dispatched
+19:40:37Z on `be6baaf`, target `159.0.8154.112-2`, sig `cd56c809…`) was
+**intentionally cancelled at 19:54:50Z** after the audit wording correction so
+the validated build matches corrected main; classify recorded history
+`cancelled: cd56c809cfa78bd0`, no candidate/issue, state unchanged; cleanup
+saved caches (sccache 78,630 files / 3.4 GB). Attempt 2 run **`50887788032`**
+(workflow_dispatch 20:06:32Z on `40abb4e`): decide `action=build
+reason=inputs-changed-revision-build`, target **`159.0.8154.112-2`** (rev 2),
+`port_sha` `78b89fd2ce67a038`, signature **`cfdec91b9ed0e1ed`**, termux
+`eccc43a0…`, recipe `ab2e18d3…`, host `52775616…`; probe 20:06:40→20:06:50Z;
+gate 20:06:56→20:08:03Z (harness [64]-[68] PASS incl. `[68] R13 contract suite
+(25 checks)`); build **20:08:08→20:51:57Z = 43 min 49 s**, success; build log
+shows R13 `APPLIED` include/arm + `VERIFIED` scope intact, package gates loop
+includes `R13`. Outcome 20:52:04→20:52:17Z: `result.json` success/stage ok,
+deb sha `4da6bd8a…`; **auto-promotion 20:52:11Z** → validated
+`159.0.8154.112-2` (signature `cfdec91b9ed0e1ed`, deb sha256
+`4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81`, ci run
+`50887788032`; policy note: no device test executed). **Publish Pre-release
+`50896427998`** (created 20:52:20Z; job 20:52:35→20:53:47Z): release
+`chromium-sandboxed-v159.0.8154.112-2` published **20:53:43Z** — deb
+163,552,568 B sha `4da6bd8a…`; `SHA256SUMS.txt` 200 B sha `23c85842…`;
+`build-manifest.json` 1,058 B sha `e982aae3…` (source commit
+`40abb4ec8eb7faaa65afdb7617b4514d0e399fef`, termux `eccc43a0…`, sig
+`cfdec91b9ed0e1ed`, ci run `50887788032`, device verification NOT VERIFIED);
+body CI VERIFIED — DEVICE NOT VERIFIED. **Publish APT `50896709369`** (created
+20:53:50Z; publish 20:54:11→20:54:34Z; deploy 20:54:42→20:54:51Z "Reported
+success!"): live `InRelease` Date 20:54:25Z, 733 B sha `ad2a43b8…`; `Packages`
+564 B sha `8368f32a…`; `Packages.gz` 400 B sha `badedf65…`; `Installed-Size:
+668900`; deb sha `4da6bd8a…`; previous 112 entry rotated out (`MAX_DEBS: 3`).
+**Idempotent skip:** follow-up `workflow_dispatch` `50897923227` (21:00:21Z)
+→ `action=skip reason=identical-inputs-already-built`; build/outcome skipped;
+Publish Pre-release `50897999057` no-op (`SKIP_REMAIN=true`), Publish APT
+`50898093421` no-op (`site matches local Packages -> skip`, "nothing to
+deploy", deploy skipped); scheduled next daily (12-22 00:23Z) not yet run at
+report time.
+
+**Device verification / issues.** `159.0.8154.112-2` installed 2026-12-22
+05:57 KST via `apt-get update` + `--only-upgrade chromium-sandboxed` (164 MB
+from the APT site); dpkg `ii 159.0.8154.112-2`; `chromium-sandboxed --version`
+→ `Chromium 159.0.8154.112`; `apt-cache policy` single `*** 159.0.8154.112-2
+500` node; no chromium upgradable; installed `chrome` contains
+`Termux seccomp-only r13-gpu-rlimit: getrlimit allow active`; user pid 20795
+still old-binary (restart required) and user profile untouched. Post-fix
+isolated-profile fast run (`gpu-repro/postfix/`, 06:05:04 KST, RUN=5 flags +
+`--enable-logging=stderr --v=1`): **initial GPU child 32711** (`filters=2`,
+single-threaded, pid unchanged, last-alive sample 06:11:23 el=379s; cleanup
+~06:11:4x, no dump), page frames
+42,090@62 s → 114,180@185 s → 219,090@313 s → 256,830@357 s; **0** matches for
+`seccomp-sigsys`/`nr=0xa3 arg1=0x7`/`sigsys_handlers.cc:**CRASHING**`/`GPU
+process exited unexpectedly`/`GPU process isn't usable`; 0 pending dumps;
+browser alive; user `Crash Reports/pending` count 22 unchanged; R13 VLOG
+marker 4 lines (GPU 32711 06:05:05.163708/164051 + on-device-model utility
+29184 06:08:05.227750/228296, same `GpuProcessPolicy` arm); window crops at
+06:09:06: f=161,070→178,740 3 s later, `compare -metric AE`=10,910.2 (0.0682),
+threshold-0 diff **23,759/159,874 px (14.9%)**, bbox 314x317+67+9. Pre-fix
+RUN=5 died +48.77 s at ~29–33k frames; post-fix initial GPU survived ~+379 s
+and 274,950 frames (≈7.7× the pre-fix death time, ≈8.3× page frames; ≥2× 18,000
+DrawAndSwap).
+Optional natural RUN=6-style run (`--use-gl=disabled` only, 30 fps) in
+`gpu-repro/postfix-natural/` (evidence `postfix-verify/natural/`): launch
+06:12:48 KST; initial GPU **425** (`filters=2`, only GPU child); acceptance
+snapshot 06:24:57 el=729 s f=21,810; last-alive sample 06:24:55 el=727 s
+f=21,780 (30 fps); stop snapshot 06:25:12 el=744 s f=22,290 (cleanup SIGTERM
+~06:25:13 el≈745 s); 0 pending dumps; 0 forbidden log lines; browser alive
+until cleanup; user `Crash Reports/pending` 22 unchanged; end crops at
+06:24:57 (f=21,810→22,290): `compare -metric AE` = 6,973.87 (0.043621),
+threshold-0 diff 17,067/159,874 px (10.7%), bbox 364×317+31+9. Pre-fix RUN=6
+crashed at +601.3 s (first) and +1202.3 s (second); post-fix initial GPU
+passed the +601.3 s death point by ~126 s with no trap/dump/fallback (survived
+~745 s / 22,290 page frames, ≈1.24× the pre-fix RUN=6 lifetime/frames). **Issue #72 closed 2026-12-22** with the
+fix/build/release/install/post-fix evidence comment.
+Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.
