@@ -77,8 +77,9 @@ the repository is self-explanatory without that workspace.
   (14.9%, `compare -metric AE`=10,910.2) while the title counter advanced
   161,070→178,740. Evidence: `chromium-evidence/r44/postfix-verify/` +
   `postfix-natural/` (natural RUN=6-style: launch 06:12:48 KST; initial GPU
-  **425** filters=2 alive to last sample 06:24:55 el=727 s / 21,780 page frames
-  vs pre-fix +601.3 s death; 0 dumps, 0 forbidden lines, end-crop AE=6,973.87);
+  **425** filters=2 alive through acceptance 06:24:57 el=729 s / 21,810 page
+  frames and stop 06:25:12 el=744 s / 22,290, vs pre-fix +601.3 s death; 0
+  dumps, 0 forbidden lines, end-crop AE=6,973.87, threshold diff 10.7%);
   report
   [REPORT-R44-GPU-GETRLIMIT.md](reports/REPORT-R44-GPU-GETRLIMIT.md).
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device

@@ -2265,16 +2265,19 @@ marker 4 lines (GPU 32711 06:05:05.163708/164051 + on-device-model utility
 06:09:06: f=161,070→178,740 3 s later, `compare -metric AE`=10,910.2 (0.0682),
 threshold-0 diff **23,759/159,874 px (14.9%)**, bbox 314x317+67+9. Pre-fix
 RUN=5 died +48.77 s at ~29–33k frames; post-fix initial GPU survived ~+379 s
-and 274,950 frames (≈7.8× the pre-fix death time, ≈8× page frames; ≥2× 18,000
+and 274,950 frames (≈7.7× the pre-fix death time, ≈8.3× page frames; ≥2× 18,000
 DrawAndSwap).
 Optional natural RUN=6-style run (`--use-gl=disabled` only, 30 fps) in
 `gpu-repro/postfix-natural/` (evidence `postfix-verify/natural/`): launch
-06:12:48 KST; initial GPU **425** (`filters=2`, only GPU child); last-alive
-sample 06:24:55 el=727 s f=21,780 (30 fps), stop snapshot 06:25:12 el=744 s
-f=22,290; 0 pending dumps; 0 forbidden log lines; browser alive until cleanup;
-user `Crash Reports/pending` 22 unchanged; end crops differ (`compare -metric
-AE` = 6,973.87, 0.043621). Pre-fix RUN=6 crashed at +601.3 s (first) and
-+1202.3 s (second); post-fix initial GPU passed the +601.3 s death point by
-~126 s with no trap/dump/fallback. **Issue #72 closed 2026-12-22** with the
+06:12:48 KST; initial GPU **425** (`filters=2`, only GPU child); acceptance
+snapshot 06:24:57 el=729 s f=21,810; last-alive sample 06:24:55 el=727 s
+f=21,780 (30 fps); stop snapshot 06:25:12 el=744 s f=22,290 (cleanup SIGTERM
+~06:25:13 el≈745 s); 0 pending dumps; 0 forbidden log lines; browser alive
+until cleanup; user `Crash Reports/pending` 22 unchanged; end crops at
+06:24:57 (f=21,810→22,290): `compare -metric AE` = 6,973.87 (0.043621),
+threshold-0 diff 17,067/159,874 px (10.7%), bbox 364×317+31+9. Pre-fix RUN=6
+crashed at +601.3 s (first) and +1202.3 s (second); post-fix initial GPU
+passed the +601.3 s death point by ~126 s with no trap/dump/fallback (survived
+~745 s / 22,290 page frames, ≈1.24× the pre-fix RUN=6 lifetime/frames). **Issue #72 closed 2026-12-22** with the
 fix/build/release/install/post-fix evidence comment.
 Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.
