@@ -24,9 +24,9 @@ the repository is self-explanatory without that workspace.
 
 ## Latest state snapshot (as of Round 44, 2026-12-22)
 
-* `main` = `40abb4e` (merge of PR #74 audit wording fix; PR #73 `be6baaf` is
-  the R13 code merge; build source for `159.0.8154.112-2`), branch protection
-  requires `selftest`. Remote branches 2 (`main`, `maintenance-state`); 0 open
+* `main` = `10b6278` (docs PR #75 merge); the **build source commit for
+  `159.0.8154.112-2` is `40abb4e`** (merge of PR #74 audit wording fix; PR #73
+  `be6baaf` is the R13 code merge); branch protection requires `selftest`. Remote branches 2 (`main`, `maintenance-state`); 0 open
   PRs. Open issues: #12 (operational tracker), #62 (cache warning; latest
   comment 2026-12-20: pool 9 GB / 7 entries, 8 GB warning, 10 GB hard limit),
   #72 (R13 incident; closed 2026-12-22 with fix/build/install/post-fix
