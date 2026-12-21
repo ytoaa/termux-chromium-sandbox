@@ -478,6 +478,10 @@
   {
    "at": "2026-12-20T06:39:12Z",
    "auto_promotion": "159.0.8154.112 sig=3a6260af1a6495ca"
+  },
+  {
+   "at": "2026-12-21T19:40:51Z",
+   "cancelled": "cd56c809cfa78bd0"
   }
  ],
  "last_successful_build": {
