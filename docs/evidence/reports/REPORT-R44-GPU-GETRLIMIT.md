@@ -394,6 +394,57 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   and stayed alive to el=729 s / 21,810 page frames and the 06:25:12 stop
   (el=744 s / 22,290) with no trap, no dump and no fallback.
 
+## Additional post-fix tests (2026-12-22 06:47–07:09 KST, user-requested)
+
+Three further checks on installed `159.0.8154.112-2`, all isolated-profile
+(user pid 20795 / `~/.config/chromium-sandboxed` untouched throughout):
+
+* **Upgrade idempotency:** `apt-get update` + `apt-get install -y
+  --only-upgrade chromium-sandboxed` → `0 upgraded, 0 newly installed, 0 to
+  remove and 3 not upgraded` (the 3 are unrelated packages); dpkg `ii
+  chromium-sandboxed 159.0.8154.112-2`; apt-cache single `*** 159.0.8154.112-2
+  500`; `apt list --upgradable` has no chromium entry; binary marker present;
+  user pid 20795 alive, `Crash Reports/pending` 22, `settings.dat` mtime
+  `1797876271` unchanged.
+* **Default-GL smoke** (`gpu-repro/postfix-default/`, evidence
+  `postfix-verify/default-gl-smoke/`): launch **06:47:02 KST** (browser 30765,
+  window `GPU-REPRO-ONLY-G`), natural default GL — NO `--use-gl=disabled`, no
+  unthrottled flags, no logging flags. Initial GPU child **30808**
+  `Seccomp_filters: 1`, multi-threaded (`GpuWatchdog`, `chrome:gl0`, `WSI`,
+  `chrome:gdrv0`; R13 not applicable, `GpuProcessPolicy` not installed), PID
+  unchanged through el=121 s; GL path active (2,692 EGL/Xlib error lines, the
+  same per-frame `eglGetMscRateANGLE`/`XFree86-VidModeExtension` noise as
+  pre-fix RUN=3); page frames f=1,950@105 s, 2,280@121 s (~18.8 fps avg);
+  crops at 06:48:47 (473×338 at X=855,Y=135): title 1,950→2,250, AE=9,591.7
+  (0.0599954 normalized), threshold-0 diff **23,168/159,874 px (14.5%)**,
+  bbox 410×317+61+9; **0 forbidden lines, 0 pending dumps**; cleanup 06:49:03
+  → 0 procs, no artifact; user state unchanged.
+* **Incident-like two-window natural run** (`gpu-repro/postfix-two/`, evidence
+  `postfix-verify/two-window-incident/`; mimics the incident's two animating
+  windows = Profile 18 login + Bitwarden popout): launch **06:53:02 KST**, ONE
+  browser process **22115**, two animating app windows in one profile —
+  `GPU-REPRO-TWO-A` (X=855,Y=135) and `GPU-REPRO-TWO-B` (opened +6 s at
+  06:53:08 by a same-profile second invocation via Chromium's ProcessSingleton
+  handoff; moved to X=1375,Y=135), `--use-gl=disabled`, natural 30.0 fps each,
+  no unthrottled/logging flags. Initial GPU child **22152**
+  `Seccomp_filters: 2` (single-threaded), PID unchanged and alive at every
+  sample through acceptance **07:08:55 el=953 s** and last sample 07:08:58
+  el=956 s (`filters=2` re-checked). Frames A/B (combined): 06:54:35 el=93 s
+  2,730/2,580 (5,310); 06:59:02 el=360 s 10,710/10,560 (**21,270**, ≈59.1/s);
+  07:03:25 el=623 s 18,600/18,450 (**37,050**, ≈59.5/s); 07:08:13 el=911 s
+  27,210/27,090 (**54,300**, ≈59.6/s); **acceptance 07:08:55 el=953 s
+  A=28,470 / B=28,320 (combined 56,790 > 3×18,000)**; monitor 07:08:58 el=956 s
+  28,590/28,440 (57,030); final pre-stop 07:09:13 el=971 s A=29,010 / B=28,860
+  (57,870). At incident cadence (each window 30 fps → ≈60 DrawAndSwap/s) the
+  18k/36k/54k thresholds fall at ≈300/605/905 s; all three were crossed with
+  **0 GPU deaths, 0 pending dumps, 0 forbidden lines**, browser alive until
+  cleanup. Both windows presenting at 07:08:55 (root screenshots 3 s apart):
+  **A** AE=10,018.8 (0.062667), diff **21,476/159,874 px (13.4%)**, bbox
+  334×317+82+9, title 28,470→28,980; **B** AE=7,996.08 (0.0500149), diff
+  **20,033/159,874 px (12.5%)**, bbox 345×317+82+9, title 28,320→28,830.
+  Cleanup 07:09:13–20 → 0 procs, no artifact, 0 pending dumps in any postfix
+  breakpad dir; user pid 20795 alive, pending 22, settings.dat mtime unchanged.
+
 ## Evidence
 
 * Incident: `chromium-evidence/r44/REPORT-INCIDENT-GPU-CRASH.md`, four GPU
@@ -417,8 +468,13 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   `pending-listing.txt`, `cleanup.out`, `user-state-before.txt`) + `natural/`
   (`gpu-initial.txt`, monitor.log, chrome.log, anim.html, launch-info,
   `end-crop-a/b.png`, `root-end-b.png`, `pending-listing.txt`, `cleanup.out`,
-  `user-state-before.txt`); raw under `gpu-repro/postfix/` and
-  `gpu-repro/postfix-natural/`.
+  `user-state-before.txt`), `default-gl-smoke/` (README, launch-info,
+  gpu-initial, monitor.log, chrome.log 600,885 B, crops, pending/cleanup),
+  and `two-window-incident/` (README, launch-info, `second.log`, gpu-initial,
+  monitor.log, chrome.log 11,465 B, anim-two-a/b.html, A/B crops,
+  root-end-a/b.png, pending/cleanup/user-state); raw under
+  `gpu-repro/postfix/`, `postfix-natural/`, `postfix-default/` and
+  `postfix-two/`.
 * Source references (Chromium tag `159.0.8154.112`):
   `sandbox/policy/linux/bpf_gpu_policy_linux.cc`,
   `sandbox/policy/linux/bpf_base_policy_linux.cc`,

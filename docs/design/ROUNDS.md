@@ -2280,4 +2280,28 @@ crashed at +601.3 s (first) and +1202.3 s (second); post-fix initial GPU
 passed the +601.3 s death point by ~126 s with no trap/dump/fallback (survived
 ~745 s / 22,290 page frames, ≈1.24× the pre-fix RUN=6 lifetime/frames). **Issue #72 closed 2026-12-22** with the
 fix/build/release/install/post-fix evidence comment.
+
+**추가 post-fix 테스트 (사용자 요청, 06:47–07:09 KST).** (1) 업그레이드 멱등성:
+`apt-get update` + `apt-get install -y --only-upgrade chromium-sandboxed` →
+`0 upgraded, 0 newly installed, 0 to remove and 3 not upgraded`(3개는 무관
+패키지); dpkg `ii 159.0.8154.112-2`, apt-cache 단일 `*** 159.0.8154.112-2
+500`, chromium upgradable 없음, R13 마커 1; 사용자 20795/pending 22/settings
+mtime 1797876271 불변. (2) 기본 GL 스모크(`gpu-repro/postfix-default/`):
+06:47:02 launch, browser 30765, 초기 GPU 30808 `filters=1`(멀티스레드,
+`GpuProcessPolicy` 미설치 → R13 비적용), EGL/Xlib 오류 2,692줄(GL 경로 활성),
+페이지 프레임 1,950@105 s → 2,280@121 s(~18.8 fps), 크롭 AE=9,591.7
+(0.0599954)/threshold diff 23,168/159,874 px(14.5%)/bbox 410×317+61+9, 금지
+로그 0·pending dump 0, 정리 후 procs 0·artifact 없음. (3) 인시던트형 2창
+자연 모드(`gpu-repro/postfix-two/`; 인시던트의 Profile 18 로그인 + Bitwarden
+팝아웃 2창을 모사): 06:53:02 launch, 단일 browser 22115, 같은 프로필
+single-instance handoff로 B 창 06:53:08 오픈, `--use-gl=disabled`, 각 30.0 fps,
+초기 GPU 22152 `filters=2`, PID 불변·생존; 프레임 A/B(합계) el=360 s
+10,710/10,560(21,270) → el=623 s 18,600/18,450(37,050) → el=911 s
+27,210/27,090(54,300) → **acceptance 07:08:55 el=953 s A=28,470/B=28,320
+(합계 56,790 > 3×18,000; 18k/36k/54k ≈300/605/905 s 모두 통과)** → 마지막
+샘플 el=956 s 28,590/28,440 → pre-stop el=971 s 29,010/28,860; 금지
+로그·pending dump·fatal 0; 양 창 크롭 A AE=10,018.8·diff 21,476/159,874 px
+(13.4%)·bbox 334×317+82+9, B AE=7,996.08·diff 20,033/159,874 px(12.5%)·bbox
+345×317+82+9; 정리 07:09:13–20 후 procs 0, 사용자 20795/pending 22/settings
+mtime 불변. 증거: `postfix-verify/default-gl-smoke/`, `two-window-incident/`.
 Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.
