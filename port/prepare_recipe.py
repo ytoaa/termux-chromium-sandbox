@@ -142,7 +142,7 @@ termux_step_post_get_source() {{
 \t\t# BUILDER_DIR at hook time is the container-local recipe copy (.termux-build),
 \t\t# NOT the mounted repo — also drop it at the mounted repo root for CI host gates.
 \t\tcat "$TERMUX_PKG_TMPDIR/port-apply.log" > /home/builder/termux-packages/port-apply-chromium.log 2>/dev/null || true
-\tfor r in R1 R2 R3 R4 R5 R7 R9a R10 R11 R12; do
+\tfor r in R1 R2 R3 R4 R5 R7 R9a R10 R11 R12 R13; do
 \t\tgrep -qE "\\] ${{r}} " "$TERMUX_PKG_TMPDIR/port-apply.log" \\
 \t\t\t|| {{ echo "port hook: rule ${{r}} record missing from port-apply.log" >&2; exit 1; }}
 \tdone

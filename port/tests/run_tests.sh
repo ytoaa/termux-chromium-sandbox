@@ -275,8 +275,8 @@ setfn=$(awk '/RestrictSetSockoptForNetworkService\(\)/,/^}/' "$F" | grep -c '__B
   || fail "[30] R9a scope drift (dom=$n_dom mark=$n_mark set-bionic=$setfn)"
 
 # [31] ledger contract: port.toml must be valid TOML (parser verification)
-python3 -c "import tomllib,sys; d=tomllib.load(open('port/port.toml','rb')); sys.exit(0 if all(k in d.get('rules',{}) for k in ('r1','r2','r3','r4','r5','r7','r8','r9a','r9b','r10')) and 'items' in d.get('forbidden',{}) else 1)" \
-  && pass "[31] port.toml parses (tomllib) + rules r1-r9a + forbidden.items present" \
+python3 -c "import tomllib,sys; d=tomllib.load(open('port/port.toml','rb')); sys.exit(0 if all(k in d.get('rules',{}) for k in ('r1','r2','r3','r4','r5','r7','r8','r9a','r9b','r10','r13')) and 'items' in d.get('forbidden',{}) else 1)" \
+  && pass "[31] port.toml parses (tomllib) + rules r1-r13 + forbidden.items present" \
   || fail "[31] port.toml invalid TOML / contract keys missing"
 
 # [32] R9b wrapper rule: generated shield wrapper carries the guarded
@@ -457,14 +457,60 @@ out=$(python3 "port/tests/r12_set_tid_address_test.py" 2>&1); got=$?
   && pass "[51] R12 contract suite (19 checks)" \
   || { fail "[51] R12 contract suite"; printf '%s\n' "$out" | tail -40; }
 
+# [64] R13 GPU-only bionic getrlimit allow (2026-12-22 GPU-process SIGSYS
+# incident on 159.0.8154.112). Apply/marker/idempotence + drift/missing/
+# scope fail-closed checks; the GPU policy fixture is pinned to the real
+# Chromium 159.0.8154.112 source shape.
+fresh
+out=$(python3 $PORT apply --src "$WORK/src" 2>&1); got=$?
+GP="$WORK/src/sandbox/policy/linux/bpf_gpu_policy_linux.cc"
+[ $got -eq 0 ] && echo "$out" | grep -q 'APPLIED.*R13' \
+  && [ "$(grep -c 'Termux seccomp-only r13-gpu-rlimit:' "$GP")" = "3" ] \
+  && grep -q 'case __NR_getrlimit:' "$GP" \
+  || { fail "[64] R13 apply/marker"; echo "$out"; }
+out=$(python3 $PORT apply --src "$WORK/src" 2>&1)
+echo "$out" | grep -q 'ALREADY_PRESENT.*R13' \
+  && python3 $PORT check --src "$WORK/src" >/dev/null 2>&1 \
+  && pass "[64] R13 applied+verified+idempotent" || fail "[64] R13 (idempotence/verify)"
+
+# [65] R13 anchor drift -> PORT ERROR (fail closed)
+fresh
+sed -i 's/      return RestrictPrlimit64(GetPolicyPid());/      return RestrictPrlimit64(GetPolicyPid() + 1);/' "$WORK/src/sandbox/policy/linux/bpf_gpu_policy_linux.cc"
+out=$(python3 $PORT apply --src "$WORK/src" 2>&1); got=$?
+[ $got -ne 0 ] && echo "$out" | grep -q 'R13' && pass "[65] R13 anchor drift -> PORT ERROR" || { fail "[65] R13 drift"; echo "$out"; }
+
+# [66] R13 missing file -> PORT ERROR (GPU policy is REQUIRED, not optional)
+fresh; rm "$WORK/src/sandbox/policy/linux/bpf_gpu_policy_linux.cc"
+out=$(python3 $PORT apply --src "$WORK/src" 2>&1); got=$?
+[ $got -ne 0 ] && echo "$out" | grep -qi 'missing\|R13' && pass "[66] R13 missing file -> PORT ERROR" || { fail "[66] R13 missing"; echo "$out"; }
+
+# [67] R13 scope guard: exactly one added arm, allow-only, no KILL/TRAP/Error
+fresh; python3 $PORT apply --src "$WORK/src" >/dev/null 2>&1
+GP="$WORK/src/sandbox/policy/linux/bpf_gpu_policy_linux.cc"
+n_grl=$(grep -c 'case __NR_getrlimit:' "$GP")
+n_mark=$(grep -c 'Termux seccomp-only r13-gpu-rlimit:' "$GP")
+blk=$(sed -n '/case __NR_getrlimit:/,/^#endif/p' "$GP")
+[ "$n_grl" -eq 1 ] && [ "$n_mark" -eq 3 ] \
+  && grep -q 'VLOG(1) << "Termux seccomp-only r13-gpu-rlimit: getrlimit allow active";' "$GP" \
+  && grep -q 'return Allow();' <<< "$blk" \
+  && ! grep -qE 'KillProcess|KillThread|CrashSIGSYS|Error\(|Trap\(' <<< "$blk" \
+  && pass "[67] R13 scope: 1 arm, VLOG marker, allow-only, no disposition change" \
+  || fail "[67] R13 scope guard"
+
+# [68] R13 standalone contract suite (23 checks incl. tamper negatives).
+out=$(python3 "port/tests/r13_gpu_getrlimit_test.py" 2>&1); got=$?
+[ "$got" -eq 0 ] && echo "$out" | grep -q '^R13-TESTS PASS=23 FAIL=0$' \
+  && pass "[68] R13 contract suite (23 checks)" \
+  || { fail "[68] R13 contract suite"; printf '%s\n' "$out" | tail -40; }
+
 # [52] cache-layer suites (perf/ci-cache-layers): dep-cache contract,
 # preflight fail-fast/whitelist/redirect+real-transfer probe, prune caps,
 # deb-reuse fail-closed gates + image-id binding (T19-T27), runner/node24 protections, R12 policy
 # immutability, docker bind-parent fix + smoke + save-guard + L4
-# verified source cache + production-layout key sensitivity T42/T43 (78 checks).
+# verified source cache + production-layout key sensitivity T42/T43 (82 checks).
 out=$(python3 "port/tests/cache_layers_test.py" 2>&1); got=$?
-[ "$got" -eq 0 ] && echo "$out" | grep -q '^CACHE-LAYERS PASS=81 FAIL=0$' \
-  && pass "[52] cache layers suite (81 checks)" \
+[ "$got" -eq 0 ] && echo "$out" | grep -q '^CACHE-LAYERS PASS=82 FAIL=0$' \
+  && pass "[52] cache layers suite (82 checks)" \
   || { fail "[52] cache layers suite"; printf '%s\n' "$out" | tail -40; }
 
 # [53] Audit round 2026-10-30 (DESIGN Round 25): verification-hardening
@@ -474,8 +520,8 @@ out=$(python3 "port/tests/cache_layers_test.py" 2>&1); got=$?
 # wrapper_guard effective-PREFIX, scan unreadable fail-closed, x11_gate
 # LD_PRELOAD quote-safety. No shipping policy touched.
 out=$(python3 "port/tests/verification_hardening_test.py" 2>&1); got=$?
-[ "$got" -eq 0 ] && echo "$out" | grep -q '^VERIFY-HARDENING PASS=22 FAIL=0$' \
-  && pass "[53] verification-hardening suite (22 checks)" \
+[ "$got" -eq 0 ] && echo "$out" | grep -q '^VERIFY-HARDENING PASS=23 FAIL=0$' \
+  && pass "[53] verification-hardening suite (23 checks)" \
   || { fail "[53] verification-hardening suite"; printf '%s\n' "$out" | tail -40; }
 
 # [54] F6 side-by-side packaging contract (DESIGN Round 26): rewrite chain

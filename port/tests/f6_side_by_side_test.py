@@ -403,7 +403,7 @@ with tempfile.TemporaryDirectory(prefix="f6-d-") as tmp:
         (ws / "gates.sh").write_text(body)
         (ws / "termux-packages/port-apply-chromium.log").write_text(
             "\n".join(f"[        APPLIED] {x} y" for x in
-                      ["R1", "R2", "R3", "R4", "R5", "R7", "R9a", "R10", "R11", "R12"])
+                      ["R1", "R2", "R3", "R4", "R5", "R7", "R9a", "R10", "R11", "R12", "R13"])
             + "\n[     VERIFIED] anti-injection scan (--no-sandbox appenders)\n")
         g = run(["bash", "-c", "exec bash gates.sh"], cwd=str(ws),
                 env=dict(os.environ, DEB_REUSED="1"))

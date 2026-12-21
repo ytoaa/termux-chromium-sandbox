@@ -50,7 +50,7 @@ def sh(script, env=None, cwd=None):
 # --------------------------------------------------------------------------
 # H: generated hook contract
 # --------------------------------------------------------------------------
-RULES = ["R1", "R2", "R3", "R4", "R5", "R7", "R9a", "R10", "R11", "R12"]
+RULES = ["R1", "R2", "R3", "R4", "R5", "R7", "R9a", "R10", "R11", "R12", "R13"]
 
 
 def stub_output(records, marker=True):
@@ -91,6 +91,9 @@ with tempfile.TemporaryDirectory(prefix="vh-hook-") as tmp:
     r = run_hook(stub_output([x for x in RULES if x != "R12"]), 0, pipefail=False, tmp=tmp)
     ok("H4 silent rule loss tolerated by old >=8 counter is now refused (R12 missing)",
        r.returncode != 0 and "R12 record missing" in r.stderr, (r.stdout + r.stderr)[-160:])
+    r = run_hook(stub_output([x for x in RULES if x != "R13"]), 0, pipefail=False, tmp=tmp)
+    ok("H4b R13 GPU-policy record missing -> refused",
+       r.returncode != 0 and "R13 record missing" in r.stderr, (r.stdout + r.stderr)[-160:])
     r = run_hook(stub_output(RULES, marker=False), 0, pipefail=False, tmp=tmp)
     ok("H5 missing anti-injection scan completion marker refused",
        r.returncode != 0 and "scan completion marker missing" in r.stderr, (r.stdout + r.stderr)[-160:])
@@ -127,7 +130,7 @@ gstep = next(s for s in steps if s.get("name", "").startswith("Package gates"))
 body = gstep["run"]
 ok("G0 gates step: anchored rule grep + scan marker + REUSED handling present",
    'grep -qE "\\] ${r} "' in body and "anti-injection scan" in body
-   and "DEB_REUSED" in body and "for r in R1 R2 R3 R4 R5 R7 R9a R10 R11 R12" in body,
+   and "DEB_REUSED" in body and "for r in R1 R2 R3 R4 R5 R7 R9a R10 R11 R12 R13" in body,
    body[:160])
 
 

@@ -46,6 +46,7 @@ R11_BEFORE_MARKER = "Termux seccomp-only r11-before-reset:"
 R11_TRAP_MARKER = "Termux seccomp-only r11-trap-owner:"
 R11_REG_MARKER = "Termux seccomp-only r11-trap-create:"
 R12_MARKER = "Termux seccomp-only r12-bionic-tid:"
+R13_MARKER = "Termux seccomp-only r13-gpu-rlimit:"
 
 
 class PortError(RuntimeError):
@@ -148,6 +149,7 @@ class Port:
     SYSCALL_RESTRICT = "sandbox/linux/seccomp-bpf-helpers/syscall_parameters_restrictions.cc"
     NETWORK_POLICY = "sandbox/policy/linux/bpf_network_policy_linux.cc"
     RENDERER_POLICY = "sandbox/policy/linux/bpf_renderer_policy_linux.cc"
+    GPU_POLICY = "sandbox/policy/linux/bpf_gpu_policy_linux.cc"
     STACK_TRACE = "base/debug/stack_trace.cc"
     PA_STACK_TRACE = ("base/allocator/partition_allocator/src/partition_alloc/"
                       "partition_alloc_base/debug/stack_trace.cc")
@@ -511,8 +513,9 @@ void* TermuxPrewarmStackTop() {
     # (IS_ANDROID=false) so that list is compiled out — the same bionic
     # blind-spot class as R3 (prctl PAC) and R9a (SO_DOMAIN).
     # Scope lock: renderer policy only (the observed death site; zygote is
-    # covered by R4, GPU never engages BPF on device, network utility has
-    # its own policy), exactly ONE syscall arm, __BIONIC__ guard, no
+    # covered by R4, the GPU policy has its own separate policy and is not
+    # relaxed here, network utility has its own policy), exactly ONE syscall
+    # arm, __BIONIC__ guard, no
     # parameter relaxation (the kernel only writes the tid to a caller
     # pointer), no KILL/TRAP disposition changes. The VLOG marker gives
     # both a binary strings gate and a per-activation runtime gate.
@@ -541,6 +544,55 @@ void* TermuxPrewarmStackTop() {
       return Allow();
 #endif
       return Allow();'''
+
+    # R13 (2026-12-22): GPU process repeatedly killed by its own seccomp
+    # filter with SIGSYS nr=0xa3 arg1=0x7 = raw getrlimit(RLIMIT_NOFILE).
+    # OS/Linux bionic builds call bionic's lp64 getrlimit() stub (SYSCALLS.TXT
+    # getrlimit|getrlimit64 => __NR_getrlimit=163), whereas glibc routes
+    # getrlimit() through prlimit64. Chromium 159 GpuProcessPolicy allows
+    # prlimit64 (RestrictPrlimit64) but has no getrlimit arm, so getrlimit
+    # falls through to the Linux BaselinePolicy where IsGlobalProcessEnvironment
+    # is in IsBaselinePolicyWatched => CrashSIGSYS. The post-BPF caller is
+    # viz::Display::DrawAndSwap -> RecordFDUsageUMA -> GatherFDStats
+    # (components/viz/common/viz_utils.cc), which calls
+    # getrlimit(RLIMIT_NOFILE) every 60*60*5 = 18000 frames; each GPU process
+    # therefore dies after ~18000 frames, and two deaths make the browser
+    # FATAL "GPU process isn't usable. Goodbye." (gpu_data_manager_impl_private.cc:387).
+    # Upstream BaselinePolicyAndroid allows getrlimit unconditionally, and
+    # every other Linux process policy (renderer/utility/service/cdm/
+    # print-compositor) allows __NR_getrlimit; only GpuProcessPolicy lacks it.
+    # Scope lock: GPU policy ONLY, exactly ONE read-only syscall arm,
+    # __BIONIC__ guard (glibc Linux behavior unchanged), no setrlimit or
+    # prlimit64 change, no KILL/TRAP disposition changes. VLOG marker gives
+    # both a binary strings gate and a per-activation runtime gate.
+    R13_INCLUDE_OLD = '#include "base/compiler_specific.h"'
+    R13_INCLUDE_NEW = '''#include "base/compiler_specific.h"
+#if defined(__BIONIC__)
+#include "base/logging.h"  // ''' + R13_MARKER + ''' VLOG (R13)
+#endif'''
+    R13_OLD = '''    case __NR_prlimit64:
+      return RestrictPrlimit64(GetPolicyPid());
+    case __NR_memfd_create:'''
+    R13_NEW = '''    case __NR_prlimit64:
+      return RestrictPrlimit64(GetPolicyPid());
+#if defined(__BIONIC__)
+    // ''' + R13_MARKER + ''' bionic lp64 getrlimit() is a raw syscall
+    // (SYSCALLS.TXT getrlimit|getrlimit64), while glibc routes getrlimit()
+    // through prlimit64 (allowed above). GPU-mode viz's
+    // Display::DrawAndSwap -> RecordFDUsageUMA -> GatherFDStats calls
+    // getrlimit(RLIMIT_NOFILE) every 18000 frames; the Linux baseline policy
+    // classifies getrlimit as IsGlobalProcessEnvironment -> CrashSIGSYS, so
+    // the GPU process dies repeatedly and two deaths fatal the browser
+    // ("GPU process isn't usable. Goodbye."). Upstream BaselinePolicyAndroid
+    // allows getrlimit unconditionally and every other Linux process policy
+    // (renderer/utility/service/cdm/print-compositor) allows it; allow the
+    // read-only call in the GPU policy on Bionic only. Scope: one syscall
+    // arm, no setrlimit/prlimit64 change, GPU policy only.
+    case __NR_getrlimit:
+      VLOG(1) << "Termux seccomp-only r13-gpu-rlimit: getrlimit allow active";
+      return Allow();
+#endif  // defined(__BIONIC__)
+    case __NR_memfd_create:'''
 
     # R10: Android's app zygote installs a seccomp policy AND SIGSYS
     # handler. Chromium's Android SeccompStarterAndroid::StartSandbox
@@ -655,6 +707,10 @@ void* TermuxPrewarmStackTop() {
                           self.R12_INCLUDE_OLD, self.R12_INCLUDE_NEW)
         self.replace_once(self.RENDERER_POLICY, "R12 bionic set_tid_address renderer allow",
                           self.R12_OLD, self.R12_NEW)
+        self.replace_once(self.GPU_POLICY, "R13 logging include (Bionic)",
+                          self.R13_INCLUDE_OLD, self.R13_INCLUDE_NEW)
+        self.replace_once(self.GPU_POLICY, "R13 bionic getrlimit GPU allow",
+                          self.R13_OLD, self.R13_NEW)
         self.replace_once(self.SANDBOX_LINUX, "R4 zygote passthrough (Bionic)",
                           self.R4_OLD, self.R4_NEW)
         self.replace_once(self.SANDBOX_LINUX, "R5 stack-top decl (Bionic)",
@@ -757,6 +813,35 @@ void* TermuxPrewarmStackTop() {
         if '#include "base/logging.h"' not in rend:
             raise PortError("verifier: R12 missing guarded logging include")
         print("[     VERIFIED] R12 renderer-only bionic set_tid_address allow; scope intact")
+        # R13: fail closed on any scope drift in the GPU policy. The patch
+        # must be the EXACT approved block (bionic-guarded, single read-only
+        # syscall arm), the logging include must be guarded, the marker must
+        # appear exactly 3 times (include comment, policy comment, VLOG
+        # string), and getrlimit must be the only case label added anywhere
+        # in the file. Anything else rejects the candidate instead of
+        # shipping a widened filter.
+        gpu = self.p(self.GPU_POLICY).read_text()
+        if gpu.count(R13_MARKER) != 3:
+            raise PortError("verifier: R13 marker count drift (want include+comment+VLOG)")
+        if gpu.count(self.R13_NEW) != 1 or gpu.count(self.R13_INCLUDE_NEW) != 1:
+            raise PortError("verifier: R13 approved block/include drift")
+        if gpu.count("case __NR_getrlimit:") != 1:
+            raise PortError("verifier: R13 getrlimit arm not exactly once")
+        if "case __NR_setrlimit:" in gpu or gpu.count("case __NR_prlimit64:") != 1:
+            raise PortError("verifier: R13 must not change setrlimit/prlimit64 arms")
+        if '#include "base/logging.h"' not in gpu:
+            raise PortError("verifier: R13 missing guarded logging include")
+        arm = gpu.index("case __NR_getrlimit:")
+        guard = gpu.rfind("#if defined(__BIONIC__)", 0, arm)
+        endif = gpu.find("#endif", arm)
+        tail = gpu[arm:arm + 360]
+        if not (0 <= guard < arm < endif
+                and "case __NR_" not in gpu[guard:arm]
+                and "return Allow();" in tail
+                and all(b not in tail for b in ("KillProcess", "KillThread",
+                                                  "CrashSIGSYS", "Error(", "Trap("))):
+            raise PortError("verifier: R13 guard/allow-only scope drift")
+        print("[     VERIFIED] R13 GPU-only bionic getrlimit allow; scope intact")
         # Gate 3: vendored PA patches must be present WHENEVER the subtree is
         # shipped (silently skipping them would ship a build that still calls
         # pthread_getattr_np after the filter - the exact boot-loop we fix).
