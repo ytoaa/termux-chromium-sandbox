@@ -2254,7 +2254,8 @@ from the APT site); dpkg `ii 159.0.8154.112-2`; `chromium-sandboxed --version`
 still old-binary (restart required) and user profile untouched. Post-fix
 isolated-profile fast run (`gpu-repro/postfix/`, 06:05:04 KST, RUN=5 flags +
 `--enable-logging=stderr --v=1`): **initial GPU child 32711** (`filters=2`,
-single-threaded, pid unchanged and alive at stop ~06:11:1x), page frames
+single-threaded, pid unchanged, last-alive sample 06:11:23 el=379s; cleanup
+~06:11:4x, no dump), page frames
 42,090@62 s → 114,180@185 s → 219,090@313 s → 256,830@357 s; **0** matches for
 `seccomp-sigsys`/`nr=0xa3 arg1=0x7`/`sigsys_handlers.cc:**CRASHING**`/`GPU
 process exited unexpectedly`/`GPU process isn't usable`; 0 pending dumps;
@@ -2263,10 +2264,17 @@ marker 4 lines (GPU 32711 06:05:05.163708/164051 + on-device-model utility
 29184 06:08:05.227750/228296, same `GpuProcessPolicy` arm); window crops at
 06:09:06: f=161,070→178,740 3 s later, `compare -metric AE`=10,910.2 (0.0682),
 threshold-0 diff **23,759/159,874 px (14.9%)**, bbox 314x317+67+9. Pre-fix
-RUN=5 died +48.77 s at ~29–33k frames; post-fix initial GPU survived ~+360 s
-and 200k+ frames (≥3x the pre-fix death point; ≥2x 18,000 DrawAndSwap).
+RUN=5 died +48.77 s at ~29–33k frames; post-fix initial GPU survived ~+379 s
+and 274,950 frames (≈7.8× the pre-fix death time, ≈8× page frames; ≥2× 18,000
+DrawAndSwap).
 Optional natural RUN=6-style run (`--use-gl=disabled` only, 30 fps) in
-`gpu-repro/postfix-natural/`: `[PENDING: initial GPU child alive >=700 s, no
-dump/fatal, window advancing]`. Issue #72: `[PENDING: closed after
-verification]`.
+`gpu-repro/postfix-natural/` (evidence `postfix-verify/natural/`): launch
+06:12:48 KST; initial GPU **425** (`filters=2`, only GPU child); last-alive
+sample 06:24:55 el=727 s f=21,780 (30 fps), stop snapshot 06:25:12 el=744 s
+f=22,290; 0 pending dumps; 0 forbidden log lines; browser alive until cleanup;
+user `Crash Reports/pending` 22 unchanged; end crops differ (`compare -metric
+AE` = 6,973.87, 0.043621). Pre-fix RUN=6 crashed at +601.3 s (first) and
++1202.3 s (second); post-fix initial GPU passed the +601.3 s death point by
+~126 s with no trap/dump/fallback. **Issue #72 closed 2026-12-22** with the
+fix/build/release/install/post-fix evidence comment.
 Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.

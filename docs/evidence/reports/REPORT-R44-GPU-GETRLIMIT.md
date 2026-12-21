@@ -338,11 +338,14 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   **Initial GPU child pid 32711** (parent 32677, `--no-zygote-sandbox` zygote)
   had `Seccomp_filters: 2`, single-threaded (`VizCompositorTh`; no
   `GpuWatchdog`/`chrome:gl0`/`WSI`), 0 EGL errors; PID unchanged and alive at
-  every sample through 06:09:06 (et=04:11) and alive at stop (~06:11:1x);
-  `Seccomp_filters` re-checked = 2 at the end. Page frames/elapsed:
+  every sample through the last-alive sample **06:11:23 el=379 s**; cleanup
+  stopped the run at ~06:11:4x (monitor `06:11:48 alive=no gpu=[]`, `06:12:08
+  browser dead, no dump`); `Seccomp_filters` re-checked = 2 at the end. Page
+  frames/elapsed:
   06:06:06 el=62 s f=42,090; 06:06:46 el=102 s f=61,830; 06:07:26 el=142 s
   f=81,600; **06:08:09 el=185 s f=114,180**; 06:09:06 el=242 s f=161,070;
-  06:10:17 el=313 s f=219,090; monitor 06:11:02 el=357 s f=256,830. Both
+  06:10:17 el=313 s f=219,090; 06:11:02 el=357 s f=256,830; 06:11:23 el=379 s
+  f=274,950. Both
   acceptance thresholds (≥90,000 page frames AND ≥120 s) were met by 06:08:09
   at the latest (90k crossed between 06:07:26 and 06:08:09, i.e. ≥160 s).
   Log: **0** matches for `seccomp-sigsys`, `nr=0xa3 arg1=0x7`,
@@ -366,12 +369,25 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   animated region). Images: `end-crop-a.png`, `end-crop-b.png`,
   `root-end-a.png`, `root-end-b.png`.
   Pre-fix RUN=5 died at +48.77 s (~29–33k page frames); the post-fix initial
-  GPU child survived ~+360 s and 200k+ page frames with no trap, no dump and no
-  fallback — i.e. it passed the pre-fix death point by ≥3× and the 18,000
-  DrawAndSwap threshold by multiple multiples.
+  GPU child survived ~+379 s and 274,950 page frames with no trap, no dump and
+  no fallback — ≈7.8× the pre-fix death time and ≈8× the pre-fix page-frame
+  count, passing the 18,000 DrawAndSwap threshold many times over.
 * **Optional natural RUN=6-style run** (`--use-gl=disabled` only, 30 fps;
-  `gpu-repro/postfix-natural/`): `[PENDING: initial GPU child pid/filters,
-   elapsed >=700 s, frames, dumps/fatal, window advancing]`
+  `gpu-repro/postfix-natural/`, evidence `postfix-verify/natural/`): launch
+  **06:12:48 KST** (browser 347, window `GPU-REPRO-ONLY-N`); initial GPU child
+  **425** (`Seccomp_filters: 2`, the only GPU child throughout). Last-alive
+  monitor sample **06:24:55 el=727 s f=21,780 fps=30**; stop snapshot 06:25:12
+  el=744 s title f=22,290 (`alive=no`, cleanup `browser dead, no dump`).
+  **0 pending dumps**, **0** forbidden log lines (`seccomp-sigsys`/`nr=0xa3
+  arg1=0x7`/`sigsys_handlers.cc:**CRASHING**`/`GPU process exited
+  unexpectedly`/`GPU process isn't usable`), browser alive until cleanup,
+  user `Crash Reports/pending` 22 every sample and `settings.dat` mtime
+  unchanged. Window crops differ (`compare -metric AE` = 6,973.87, 0.043621
+  normalized) while the title counter advances at 30 fps. Pre-fix RUN=6
+  crashed at **+601.3 s** (first, ≈18,000 DrawAndSwap) and +1202.3 s (second);
+  the post-fix initial GPU passed the pre-fix +601.3 s death point by ~126 s
+  and stayed alive to el=727 s / ≈21.8k page frames (≈18k DrawAndSwap) with
+  no trap, no dump and no fallback.
 
 ## Evidence
 
@@ -390,10 +406,14 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   `gpu-repro/run3|run4|run5|run6|run7` and `gpu-repro/REPRO-MEMO.md`;
   large multi-MB logs were not copied.
 * Post-fix verification: `chromium-evidence/r44/postfix-verify/`
-  (launch-info, `gpu-initial.txt`, monitor.log, chrome.log, anim.html,
-  `end-crop-a/b.png`, `root-end-a/b.png`, filter census, empty breakpad
-  listing) + `postfix-natural/` (`[PENDING]`); raw under `gpu-repro/postfix/`
-  and `gpu-repro/postfix-natural/`.
+  (`FAST-RUN-ACCEPTANCE.md`, launch-info, `gpu-initial.txt`,
+  `r13-marker-lines.txt`, monitor.log, chrome.log 437,838 B, anim.html,
+  `end-crop-a/b.png`, `root-end-a/b.png`, `pending-listing.txt`,
+  `cleanup.out`, `user-state-before.txt`) + `natural/` (`gpu-initial.txt`,
+  monitor.log, chrome.log, anim.html, launch-info, `end-crop-a/b.png`,
+  `root-end-b.png`, `pending-listing.txt`, `cleanup.out`,
+  `user-state-before.txt`); raw under `gpu-repro/postfix/` and
+  `gpu-repro/postfix-natural/`.
 * Source references (Chromium tag `159.0.8154.112`):
   `sandbox/policy/linux/bpf_gpu_policy_linux.cc`,
   `sandbox/policy/linux/bpf_base_policy_linux.cc`,

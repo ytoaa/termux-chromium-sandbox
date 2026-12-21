@@ -29,7 +29,8 @@ the repository is self-explanatory without that workspace.
   requires `selftest`. Remote branches 2 (`main`, `maintenance-state`); 0 open
   PRs. Open issues: #12 (operational tracker), #62 (cache warning; latest
   comment 2026-12-20: pool 9 GB / 7 entries, 8 GB warning, 10 GB hard limit),
-  #72 (R13 incident; `[PENDING: closed after post-fix verification]`). Issue
+  #72 (R13 incident; closed 2026-12-22 with fix/build/install/post-fix
+  verification evidence). Issue
   #68 closed as superseded (2026-12-21).
 * **Validated baseline = 159.0.8154.112-2** (`maintenance-state:state.json`,
   auto-promoted **2026-12-21T20:52:11Z**), signature `cfdec91b9ed0e1ed`, deb
@@ -65,8 +66,9 @@ the repository is self-explanatory without that workspace.
 * **Post-fix isolated-profile verification (R44, 2026-12-22 06:05 KST):** fast
   RUN=5-style run in `gpu-repro/postfix/`: initial GPU child **32711**
   (`Seccomp_filters: 2`, single-threaded) stayed alive with unchanged PID
-  through ~+360 s and 200k+ page frames (pre-fix RUN=5 died at +48.77 s /
-  ~29–33k frames); **0** `seccomp-sigsys`/`nr=0xa3 arg1=0x7`/
+  through the last-alive sample 06:11:23 el=379 s / **274,950 page frames**
+  (pre-fix RUN=5 died at +48.77 s / ~29–33k frames; ≈7.8× death time, ≈8×
+  page frames); **0** `seccomp-sigsys`/`nr=0xa3 arg1=0x7`/
   `sigsys_handlers.cc:**CRASHING**`/`GPU process exited unexpectedly`/
   `GPU process isn't usable` lines; 0 pending dumps; R13 VLOG marker captured
   in the GPU child (`bpf_gpu_policy_linux.cc:144`, 2 lines at 06:05:05, plus 2
@@ -74,7 +76,10 @@ the repository is self-explanatory without that workspace.
   `GpuProcessPolicy`); window crops at 06:09:06 differ by 23,759/159,874 px
   (14.9%, `compare -metric AE`=10,910.2) while the title counter advanced
   161,070→178,740. Evidence: `chromium-evidence/r44/postfix-verify/` +
-  `postfix-natural/` (`[PENDING]` optional natural run); report
+  `postfix-natural/` (natural RUN=6-style: launch 06:12:48 KST; initial GPU
+  **425** filters=2 alive to last sample 06:24:55 el=727 s / 21,780 page frames
+  vs pre-fix +601.3 s death; 0 dumps, 0 forbidden lines, end-crop AE=6,973.87);
+  report
   [REPORT-R44-GPU-GETRLIMIT.md](reports/REPORT-R44-GPU-GETRLIMIT.md).
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
