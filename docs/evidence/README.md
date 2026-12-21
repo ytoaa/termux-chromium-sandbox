@@ -83,6 +83,15 @@ the repository is self-explanatory without that workspace.
   dumps, 0 forbidden lines, end-crop AE=6,973.87, threshold diff 10.7%);
   report
   [REPORT-R44-GPU-GETRLIMIT.md](reports/REPORT-R44-GPU-GETRLIMIT.md).
+* **추가 post-fix 테스트 (사용자 요청, 2026-12-22 06:47–07:09 KST)**: 업그레이드
+  멱등성(`apt-get update` + `--only-upgrade chromium-sandboxed` → 0 upgraded/0
+  newly installed; dpkg/apt-cache/upgradable 불변); default-GL smoke(초기 GPU
+  30808 `filters=1`, 2,280 page frames@121 s, EGL 오류 2,692줄(정상 GL 경로),
+  0 dump; 크롭 AE=9,591.7 / 14.5% diff); 인시던트형 2창 자연 모드(단일 browser
+  22115, 30 fps 창 2개, 초기 GPU 22152 `filters=2` 생존, acceptance el=953 s
+  A=28,470/B=28,320 합계 56,790 > 3×18,000, 0 dump/금지 로그; 크롭 A diff
+  13.4% AE=10,018.8, B diff 12.5% AE=7,996.08). 증거:
+  `chromium-evidence/r44/postfix-verify/default-gl-smoke/`, `two-window-incident/`.
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
   `Publish Pre-release` publishes the pre-release after its ledger/artifact/
