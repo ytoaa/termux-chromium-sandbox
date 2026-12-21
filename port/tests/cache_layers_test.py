@@ -308,7 +308,7 @@ _b5_ok = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", "bae5316^{com
 # bae5316, and the R13 GPU-policy fixture + contract ledger stay byte-unchanged
 # since the R13 base commit. Future policy changes must re-baseline here under
 # review (same convention as bae5316 when R12 landed).
-_R13_BASE = "__R13_BASE__"
+_R13_BASE = "65b6c71"
 _r13_ok = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", _R13_BASE + "^{commit}"],
                          capture_output=True).returncode == 0
 diffp = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", "bae5316..HEAD", "--",
