@@ -2108,3 +2108,33 @@ instead of the designed one-shot `infra` retry. Even with the log, `tail -c
   Publish Pre-release → Publish APT → device `pkg up`. Issue #68 closes as
   superseded after that. Validated baseline and APT site remain 159.0.8154.58.
 * Report: `docs/evidence/reports/REPORT-R42-AUTORETRY.md`.
+
+## Round 43 — 159.0.8154.112 auto-built, promoted, published, APT live; #68 closed
+
+Upstream PR termux/termux-packages#34404 ("chromium: bump to 159.0.8154.112")
+merged 2026-12-19T18:27:32Z (merge `1fad2366`); master now has
+chromium = chromium-host-tools = 159.0.8154.112.
+
+* **12-20 daily `50585401444`** (no manual dispatch/approval): decide
+  `action=build reason=new-upstream-version`, signature `3a6260af1a6495ca`,
+  termux `6fdeea4a…`; gate + build 05:21:50→06:38:56Z = **77 min**, success.
+  Auto-promotion 06:39:12Z → validated baseline **159.0.8154.112** (policy
+  2026-12-06; no device test executed).
+* **Publish Pre-release `50592245026`**: release `chromium-sandboxed-v159.0.8154.112`
+  published 06:39:59Z — deb 163,563,172 B sha256 `6fd2eacf…`, SHA256SUMS,
+  build-manifest (signature `3a6260af…`, source commit `eb74c1d`); body marks
+  CI VERIFIED — DEVICE NOT VERIFIED.
+* **Publish APT `50592309077`**: `site differs → publish`, deploy success;
+  live InRelease Date 2026-12-20T06:40:23Z, `Packages` 560 B sha256 `52db4f92…`,
+  `Packages.gz` sha `a42dff91…`, Installed-Size 668904, deb sha `6fd2eacf…`.
+* **12-21 daily `50738880753`**: `skip identical-inputs-already-built`;
+  Publish Pre-release `50738928943` / APT `50738961056` no-op (site matches,
+  deploy skipped). **Cache warm 12-20 `50615622627`**: warm=yes, head
+  `f48b870a…`, success; latest pool comment 9 GB / 7 entries (#62 open).
+* **Main device**: chromium-sandboxed 159.0.8154.112 installed; `--version` →
+  Chromium 159.0.8154.112; apt-cache policy single `*** 159.0.8154.112 500`
+  node; `apt list --upgradable` empty.
+* **#68 closed as superseded** with a comment (root cause + R42 fix + refused
+  retry while upstream mid-bump + 112 evidence); blocked entry `dbd3636` stays
+  in state history only, inert for the new signature. Open issues: #62, #12.
+* Report: `docs/evidence/reports/REPORT-R43-112.md`.

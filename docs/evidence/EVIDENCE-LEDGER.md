@@ -240,3 +240,14 @@ F1–F22 중 미완 항목은 A–O 보고서 §F 장부 그대로 유효(본 �
 - 재생 검증: 실제 12-17 로그를 새 추출기로 처리 → `Process completed with exit code 124.` 포함, classify=infra.
 - 다음: upstream chromium recipe가 159.0.8154.112로 bump되면 새 signature(비차단)로 자동 빌드(또는 dispatch) → candidate → auto-promote → Publish Pre-release → Publish APT → 기기 `pkg up`. 이슈 #68은 112 빌드/배포 성공 후 superseded로 닫기. 검증된 baseline/APT 사이트는 159.0.8154.58 유지.
 - 보고서: docs/evidence/reports/REPORT-R42-AUTORETRY.md.
+
+## 31. R43 159.0.8154.112 자동 빌드·승격·배포 완료 (2026-12-20/21)
+- upstream: termux PR #34404("chromium: bump to 159.0.8154.112") merge 2026-12-19T18:27:32Z (merge 1fad2366); master chromium=host=159.0.8154.112. R42에서 대기하던 recipe-not-ready 해소.
+- 12-20 daily run 50585401444: action=build reason=new-upstream-version, sig 3a6260af1a6495ca, termux_ref 6fdeea4a452531b5b6945712c47fd86ac08721e1, recipe_sha ab2e18d382a51fe3, host_sha 52775616f4befcd9, port_sha a32d4dd57bd2709e. gate 05:20:51→05:21:44Z, build 05:21:50→06:38:56Z(77분) 성공(R42 타임아웃 자동재시도는 미사용). auto-promotion 06:39:12Z → validated 159.0.8154.112, deb sha256 6fd2eacf8309571998839345a82159522b4b2a6688347b02c5edb51137cf541a, ci_run 50585401444; device test 없음.
+- Publish Pre-release 50592245026: release chromium-sandboxed-v159.0.8154.112 published 2026-12-20T06:39:59Z; assets deb 163,563,172B(sha 6fd2eacf…), SHA256SUMS.txt, build-manifest.json(sig 3a6260af…, termux 6fdeea4a…, source commit eb74c1d); body "CI VERIFIED — DEVICE NOT VERIFIED".
+- Publish APT 50592309077: "site differs → publish", deploy success; live InRelease Date 2026-12-20T06:40:23Z; Packages 560B sha256 52db4f92ff7172aba28094c68e00f775d9961b7bfb1246ded8d5a05173726899; Packages.gz sha a42dff91…; Installed-Size 668904; deb sha 6fd2eacf….
+- 12-21 daily 50738880753: skip identical-inputs-already-built; Publish Pre-release 50738928943/APT 50738961056 no-op(site matches → deploy skipped). Cache warm 12-20 50615622627: warm=yes versions-match producer_age_h=338, head f48b870a…, 성공; 최신 pool 코멘트 9GB/7 entries(#62 open).
+- 기기: chromium-sandboxed 159.0.8154.112 설치, `--version` → Chromium 159.0.8154.112; apt-cache policy 단일 `*** 159.0.8154.112 500` 노드(repo 500+dpkg 100), `apt list --upgradable` 없음.
+- 이슈 #68(107 blocked, sig dbd3636)을 superseded로 닫음(루트코스+R42 수정+재시도 거부+112 증거 코멘트). blocked 엔트리는 state 히스토리로만 잔존, 새 sig 3a6260af와 무관. 남은 open 이슈: #62, #12.
+- 참고: release body/manifest의 "Validated Promotion: NOT APPLICABLE"은 빌드 시점 publisher 메타데이터(58 릴리스와 동일); AUTO-PROMOTED 상태 노트가 기준.
+- 보고서: docs/evidence/reports/REPORT-R43-112.md.
