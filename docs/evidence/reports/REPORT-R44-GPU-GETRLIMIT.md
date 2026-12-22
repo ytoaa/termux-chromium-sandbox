@@ -327,10 +327,11 @@ read-only `getrlimit` on bionic is benign and matches Android's baseline.
   `*** 159.0.8154.112-2 500` node (repo 500 + dpkg 100); `apt list
   --upgradable` has no chromium entry; installed `chrome` binary contains
   `Termux seccomp-only r13-gpu-rlimit: getrlimit allow active` (strings, 1
-  occurrence). The live user Chromium (pid 20795) is still the old process on
-  the old binary mapping; it must be restarted to load `-2`. User profile /
-  `~/.config/chromium-sandboxed/Crash Reports/pending` (22 files) were not
-  touched.
+  occurrence). At install time the live user Chromium (pid 20795) was still
+  the old process on the old binary mapping; it was later restarted at the
+  user's request — see "Actual-profile restart verification" below. User
+  profile / `~/.config/chromium-sandboxed/Crash Reports/pending` (22 files)
+  were not touched before that restart.
 * **Post-fix isolated-profile run (`gpu-repro/postfix/`, RUN=5 flags):**
   launch **06:05:04 KST** (browser 32667, window `GPU-REPRO-ONLY-P`, flags
   under test exactly `--use-gl=disabled --disable-frame-rate-limit
@@ -445,6 +446,59 @@ Three further checks on installed `159.0.8154.112-2`, all isolated-profile
   Cleanup 07:09:13–20 → 0 procs, no artifact, 0 pending dumps in any postfix
   breakpad dir; user pid 20795 alive, pending 22, settings.dat mtime unchanged.
 
+## Actual-profile restart verification (2026-12-22 14:14–14:22 KST, user-requested)
+
+The live user browser (pid **20795**, started ~03:05 KST before the 05:57 KST
+upgrade; `/proc/20795/exe` inode `4489999` ≠ installed `2184720`; default-GL
+GPU child 20833 `Seccomp_filters: 1`; only the Profile 21 **Bitwarden** popup
+window open at 170,94 541×714; pending 22, `settings.dat` mtime `1797876271`)
+was restarted on the user's request:
+
+* **Graceful close:** `SIGTERM` to 20795 → exited after **2 s**; 0 remaining
+  Chromium processes; Bitwarden window gone; pending stayed **22** (no new
+  dump); settings unchanged.
+* **Incident-mode real-profile test — PASS:** relaunched via
+  `chromium-sandboxed` with the real `~/.config/chromium-sandboxed` profile and
+  the same Profile 21 Bitwarden popup args (`--profile-directory=Profile 21
+  --app=chrome-extension://…/popup/index.html --window-size=541,714
+  --window-position=170,94 --no-first-run --disable-session-crashed-bubble`)
+  plus **`--use-gl=disabled --disable-frame-rate-limit --disable-gpu-vsync
+  --enable-logging=stderr --v=1`**; browser **8403**, `/proc/8403/exe` inode
+  **2184720** (new `-2` binary); initial GPU child **8454**
+  `Seccomp_filters: 2` (single-threaded), PID unchanged/alive throughout;
+  R13 VLOG marker 2 lines at 14:14:26.667753 / 14:14:26.668153
+  (`bpf_gpu_policy_linux.cc:144`); Bitwarden popup rendered (vault-locked
+  screen, PIN unlock UI). An animating `GPU-REPRO-RESTART` window (same
+  profile, second invocation via single-instance handoff) ran 12,150 page
+  frames@14:15:36 → 40,590@14:16:45 → 81,480@14:18:02 → **101,790@14:18:40
+  (el=175 s, 551 fps; acceptance ≥90,000 frames and ≥120 s)** → 182,220→184,140
+  at 14:20:xx. **0 forbidden lines** (`seccomp-sigsys`, `nr=0xa3 arg1=0x7`,
+  `sigsys_handlers.cc:**CRASHING**`, `GPU process exited unexpectedly`, `GPU
+  process isn't usable`), **0 pending dumps**, pending 22 unchanged. Windows
+  side-by-side at 14:20 (Xft.dpi now 108 → 1.125 scale): Bitwarden
+  191,105 609×804; anim moved to 900,120 609×804. Root crops 3 s apart at
+  14:20: anim region (609×804+900+120) **AE=10,629.5 (0.0217089)**,
+  threshold-0 diff **23,629/489,636 px (4.8%)**, bbox 332×317+54+9, title
+  182,220→184,140; Bitwarden region diff 0 (static popup). Evidence:
+  `chromium-evidence/r44/actual-profile-restart/` (`README.md`,
+  `incident-mode.log` 235,647 B, `r13-marker-lines.txt`,
+  `bitwarden-realprofile-redacted.png` with email/avatar/vault host redacted,
+  `anim-end-a/b.png`, `prestate.txt`, `windows.txt`, `pending-listing.txt`).
+* **Normal-mode relaunch — PASS, left running for the user:** incident-mode
+  browser closed gracefully (`SIGTERM` 8403; exited 2 s; 0 procs; pending 22,
+  no new dump), then the same real profile/Bitwarden popup args were relaunched
+  **without** `--use-gl=disabled`/unthrottled/logging (stderr
+  `normal-mode.log` 498,327 B, EGL/Xlib noise as before). Browser **28997**
+  alive; `/proc/28997/exe` inode **2184720** (new `-2` binary); 13 Chromium
+  processes; Bitwarden window `Bitwarden` wid 27262979 restored at
+  191,105 609×804 and rendered (`normal-bitwarden-redacted.png`); GPU child
+  **29036** `Seccomp_filters: 1` (default GL; R13 not applicable — unchanged
+  upstream behavior); 0 forbidden lines, 0 new dumps, pending **22**;
+  `settings.dat` mtime updated to `1797916894` by the clean restart. The
+  browser was left running for the user; no Profile 18 window was open at
+  restart time (only the Bitwarden popup) and it can be opened via the usual
+  automation/UI.
+
 ## Evidence
 
 * Incident: `chromium-evidence/r44/REPORT-INCIDENT-GPU-CRASH.md`, four GPU
@@ -475,6 +529,12 @@ Three further checks on installed `159.0.8154.112-2`, all isolated-profile
   root-end-a/b.png, pending/cleanup/user-state); raw under
   `gpu-repro/postfix/`, `postfix-natural/`, `postfix-default/` and
   `postfix-two/`.
+* Actual-profile restart: `chromium-evidence/r44/actual-profile-restart/`
+  (`README.md`, `prestate.txt`, `windows.txt`, `pending-listing.txt`,
+  `r13-marker-lines.txt`, `incident-mode.log`, `normal-mode.log`,
+  `anim-end-a/b.png`, `bitwarden-realprofile-redacted.png`,
+  `normal-bitwarden-redacted.png`); scratch under `restart-test/`
+  (unredacted screenshots and raw files remain workspace-only).
 * Source references (Chromium tag `159.0.8154.112`):
   `sandbox/policy/linux/bpf_gpu_policy_linux.cc`,
   `sandbox/policy/linux/bpf_base_policy_linux.cc`,
@@ -492,9 +552,12 @@ Three further checks on installed `159.0.8154.112-2`, all isolated-profile
 ## Notes / limits
 
 * No full device gate was run (testbed retired 2026-12-16); verification here
-  is targeted main-device isolated-profile reproduction + post-fix run, plus
-  the automated build/port gates. User profiles were not touched; the live
-  user Chromium (pid 20795) remained on the old binary until restarted.
+  is targeted main-device isolated-profile reproduction + post-fix runs, the
+  automated build/port gates, and (after the user-requested restart) the
+  actual-profile incident-mode/normal-mode checks recorded above. The real
+  user profile was not copied, reset or modified intentionally; the old live
+  browser (pid 20795) ran the old binary until it was closed gracefully at
+  14:14 KST and the real-profile browser was relaunched on `-2`.
 * RUN=5/RUN=6/RUN=7 reproduce the first GPU-process getrlimit SIGSYS; the
   browser fatal (3rd counted crash → no fallback mode) was **not** captured in
   isolation: unthrottled runs stop compositing after crash #1 (so the 18,000
