@@ -499,6 +499,44 @@ was restarted on the user's request:
   restart time (only the Bitwarden popup) and it can be opened via the usual
   automation/UI.
 
+## Login-window re-test (2026-12-22 14:48–14:56 KST, user-requested)
+
+After the actual-profile restart, the user asked to open the **Profile 18 login
+window** and run the real-profile verification once more. Real profile
+`~/.config/chromium-sandboxed`; auto-login state file untouched.
+
+* **Close:** normal-mode browser 28997 (`-2`) closed with `SIGTERM` → exited 2 s;
+  0 procs; pending stayed 22; no dump.
+* **Incident-mode run — PASS:** browser **25838** (exe inode 2184720 = `-2`;
+  `--use-gl=disabled --disable-frame-rate-limit --disable-gpu-vsync
+  --enable-logging=stderr --v=1`), one browser process with three windows:
+  Profile 21 Bitwarden popup (wid 27262979, 609×804 at 15,40), **Profile 18
+  login window** (`--profile-directory=Profile 18 --new-window
+  https://accounts.google.com/` → wid 27262988, title **`Google 계정 -
+  Chromium`**, 650×860 at 1255,40; redirected to `myaccount.google.com`
+  signed-in account page; restore bubble dismissed), and animating
+  `GPU-REPRO-RESTART` window (wid 27262991, 609×804 at 640,40). Initial GPU
+  child **25886** `Seccomp_filters: 2`, PID unchanged/alive; R13 VLOG marker 2
+  lines at 14:48:50.140817/141757. Anim frames: 51,600@14:51:05 → 91,290@14:52:20
+  → 111,210@14:52:58 → **131,340@14:53:36 (monitor el=150 s; browser el≈286 s;
+  ≥90,000 frames and ≥120 s met)** → 155,640@14:53 → 180,540→184,200@14:54.
+  **0 forbidden lines, 0 pending dumps, pending 22**; 3 s crop pair (14:54):
+  anim AE=10,036.2 (0.0204973), diff **23,597/489,636 px (4.8%)**, bbox
+  252×317+18+9; Bitwarden diff 0; login-window diff 0 (static account page).
+  Stop: `SIGTERM` 25838 → exited 2 s; 0 procs; pending 22; no dump.
+* **Normal-mode relaunch — PASS, left running for the user:** browser **15904**
+  (inode 2184720), 16 Chromium processes; windows **Bitwarden** at 15,40 609×804
+  and **`Google 계정 - Chromium`** at 1255,40 650×860 (`myaccount.google.com`,
+  no restore bubble); GPU child **15938** `Seccomp_filters: 1` (default GL; R13
+  not applicable); 0 forbidden lines, 0 new dumps, pending **22**;
+  `settings.dat` mtime `1797918940`. Bitwarden remained on its locked screen;
+  the Google login automation (`auto-login.py`/`login-one.sh`) was **not** run
+  (it needs the vault unlocked) and its state stayed `blocked` (Profile 18,
+  02:41:41). Both windows left open for the user. Evidence:
+  `chromium-evidence/r44/actual-profile-restart/login-window-test/` (README,
+  logs, `r13-marker-lines.txt`, crops, redacted screenshots; account
+  name/email/avatar and Bitwarden email/vault host redacted).
+
 ## Evidence
 
 * Incident: `chromium-evidence/r44/REPORT-INCIDENT-GPU-CRASH.md`, four GPU
@@ -533,8 +571,13 @@ was restarted on the user's request:
   (`README.md`, `prestate.txt`, `windows.txt`, `pending-listing.txt`,
   `r13-marker-lines.txt`, `incident-mode.log`, `normal-mode.log`,
   `anim-end-a/b.png`, `bitwarden-realprofile-redacted.png`,
-  `normal-bitwarden-redacted.png`); scratch under `restart-test/`
-  (unredacted screenshots and raw files remain workspace-only).
+  `normal-bitwarden-redacted.png`) and `actual-profile-restart/login-window-test/`
+  (`README.md`, `prestate.txt`, `windows.txt`, `pending-listing.txt`,
+  `r13-marker-lines.txt`, `incident-login.log` 439,962 B,
+  `normal-login.log` 73,449 B, `login-launch.log`, `anim-launch.log`,
+  `anim-end-a/b.png`, `bitwarden-redacted.png`,
+  `login-window-redacted.png`, `login-normal-redacted.png`); scratch under
+  `restart-test/` (unredacted screenshots and raw files remain workspace-only).
 * Source references (Chromium tag `159.0.8154.112`):
   `sandbox/policy/linux/bpf_gpu_policy_linux.cc`,
   `sandbox/policy/linux/bpf_base_policy_linux.cc`,

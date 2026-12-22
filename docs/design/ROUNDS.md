@@ -2328,4 +2328,30 @@ browser **28997** alive·inode 2184720, 13 Chromium procs, Bitwarden 창
 22, settings mtime 1797916894(정상 재시작 반영). 사용자를 위해 정상 모드
 브라우저를 실행 상태로 유지; 재시작 시 Profile 18 창은 열려 있지 않아
 Bitwarden 팝업만 복원. 증거: `chromium-evidence/r44/actual-profile-restart/`.
+
+**로그인 창 재테스트 (사용자 요청, 14:48–14:56 KST).** 정상 모드 browser
+28997을 SIGTERM 종료(2초, pending 22 유지, dump 없음) 후 실제 프로필로
+인시던트 모드 재기동: **browser 25838**(inode 2184720 = `-2`,
+`--use-gl=disabled --disable-frame-rate-limit --disable-gpu-vsync
+--enable-logging=stderr --v=1`), 단일 브라우저 프로세스에 세 창 — Bitwarden
+팝업(wid 27262979, 15,40 609×804), **Profile 18 로그인 창**(`--profile-directory=
+Profile 18 --new-window https://accounts.google.com/` → wid 27262988, title
+`Google 계정 - Chromium`, 1255,40 650×860, `myaccount.google.com`로 리다이렉트된
+로그인 계정 페이지, 복원 버블 닫음), `GPU-REPRO-RESTART` 애니 창(wid 27262991,
+640,40 609×804). 초기 GPU **25886 `Seccomp_filters: 2`**·PID 불변, R13 VLOG
+2줄(14:48:50.140817/141757); 애니 프레임 51,600@14:51:05 → 91,290@14:52:20 →
+111,210@14:52:58 → **131,340@14:53:36(모니터 el=150 s; 브라우저 el≈286 s;
+≥90,000·≥120 s 충족)** → 155,640@14:53 → 180,540→184,200@14:54; 금지 로그 0·
+pending dump 0·pending 22 유지; 3초 크롭(14:54): anim AE=10,036.2(0.0204973),
+diff 23,597/489,636 px(4.8%), bbox 252×317+18+9, Bitwarden diff 0, 로그인 창
+diff 0(정적 계정 페이지). 종료(SIGTERM 25838; 2초, pending 22, dump 없음) 후
+**정상 모드** 재기동: **browser 15904**(inode 2184720), 16 Chromium procs,
+Bitwarden(15,40 609×804) + Profile 18 로그인 창(1255,40 650×860, `Google 계정 -
+Chromium`, 복원 버블 없음) 복원·렌더, GPU **15938 `Seccomp_filters: 1`**(기본
+GL, R13 비적용), 금지 로그 0·새 dump 0·pending 22, settings mtime 1797918940;
+Bitwarden은 잠금 화면 유지(자동 로그인 `auto-login.py`/`login-one.sh`는 미실행,
+상태 파일은 `blocked` Profile 18·02:41:41 그대로). 두 창을 열어둔 정상 모드
+브라우저를 사용자를 위해 실행 상태로 유지. 증거:
+`chromium-evidence/r44/actual-profile-restart/login-window-test/` (계정
+이름/이메일/아바타·Bitwarden 이메일/vault host는 스크린샷에서 redact).
 Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.

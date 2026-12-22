@@ -105,6 +105,27 @@ the repository is self-explanatory without that workspace.
   restored at 191,105 609×804; 0 forbidden/dumps; pending 22; settings mtime
   1797916894) left running for the user. Evidence:
   `chromium-evidence/r44/actual-profile-restart/`.
+* **Login-window re-test (사용자 요청, 2026-12-22 14:48–14:56 KST)**: normal browser
+  28997 closed (SIGTERM; 2 s; pending 22; no dump); incident-mode real-profile
+  run: browser 25838 (`-2`, inode 2184720, `--use-gl=disabled` + unthrottled),
+  one browser process with three windows — Bitwarden popup (15,40 609×804),
+  **Profile 18 login window** (`--profile-directory=Profile 18 --new-window
+  https://accounts.google.com/` → `Google 계정 - Chromium`, 1255,40 650×860,
+  `myaccount.google.com`; restore bubble dismissed), `GPU-REPRO-RESTART` anim
+  window (640,40 609×804); initial GPU 25886 `Seccomp_filters: 2`; R13 VLOG 2
+  lines (14:48:50.140817/141757); anim 51,600@14:51:05 → 91,290@14:52:20 →
+  111,210@14:52:58 → **131,340@14:53:36** (monitor el=150 s; browser el≈286 s) →
+  180,540→184,200@14:54; 0 forbidden/pending dump, pending 22; 3 s crops: anim
+  AE=10,036.2 (0.0204973)/diff 23,597/489,636 px (4.8%)/bbox 252×317+18+9,
+  Bitwarden diff 0, login window diff 0. Normal-mode relaunch: browser 15904
+  (`-2`), 16 Chromium procs, Bitwarden (15,40) + Profile 18 login window
+  (1255,40, `Google 계정 - Chromium`, no restore bubble) restored, GPU 15938
+  `Seccomp_filters: 1` (default GL; R13 not applicable), 0 forbidden/dumps,
+  pending 22, settings mtime 1797918940; Bitwarden still locked; auto-login
+  (`auto-login.py`/`login-one.sh`) not run (state stayed `blocked` Profile 18,
+  02:41:41); both windows left open, browser running. Evidence:
+  `chromium-evidence/r44/actual-profile-restart/login-window-test/` (account
+  name/email/avatar and Bitwarden email/vault host redacted).
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
   `Publish Pre-release` publishes the pre-release after its ledger/artifact/
