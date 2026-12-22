@@ -62,8 +62,10 @@ the repository is self-explanatory without that workspace.
   installed (2026-12-22 05:57 KST; `apt-cache policy` single
   `*** 159.0.8154.112-2 500` node, `apt list --upgradable` has no chromium
   entry, `chromium-sandboxed --version` → `Chromium 159.0.8154.112`, binary
-  contains `Termux seccomp-only r13-gpu-rlimit: getrlimit allow active`); live
-  user pid 20795 is still the old mapping and must be restarted to load `-2`.
+  contains `Termux seccomp-only r13-gpu-rlimit: getrlimit allow active`); the
+  old live browser (pid 20795, old mapping) was closed gracefully at 14:14 KST
+  and the real-profile browser was relaunched on `-2` (normal-mode browser
+  28997, exe inode 2184720; Bitwarden popup restored).
 * **Post-fix isolated-profile verification (R44, 2026-12-22 06:05 KST):** fast
   RUN=5-style run in `gpu-repro/postfix/`: initial GPU child **32711**
   (`Seccomp_filters: 2`, single-threaded) stayed alive with unchanged PID
@@ -92,6 +94,17 @@ the repository is self-explanatory without that workspace.
   A=28,470/B=28,320 합계 56,790 > 3×18,000, 0 dump/금지 로그; 크롭 A diff
   13.4% AE=10,018.8, B diff 12.5% AE=7,996.08). 증거:
   `chromium-evidence/r44/postfix-verify/default-gl-smoke/`, `two-window-incident/`.
+* **Actual-profile restart verification (사용자 요청, 2026-12-22 14:14–14:22 KST)**:
+  old live browser 20795 closed with SIGTERM (exited 2 s; pending stayed 22; no
+  dump); incident-mode real-profile run (browser 8403, `--use-gl=disabled` +
+  unthrottled; initial GPU 8454 `Seccomp_filters: 2`; R13 VLOG 2 lines at
+  14:14:26; Bitwarden Profile 21 popup rendered (vault-locked); `GPU-REPRO-RESTART`
+  101,790 page frames@el=175 s; 0 forbidden lines/dumps; anim crop AE=10,629.5
+  (0.0217089)/diff 23,629/489,636 px (4.8%); Bitwarden crop diff 0); normal-mode
+  relaunch (browser 28997, exe inode 2184720; GPU 29036 `filters=1`; Bitwarden
+  restored at 191,105 609×804; 0 forbidden/dumps; pending 22; settings mtime
+  1797916894) left running for the user. Evidence:
+  `chromium-evidence/r44/actual-profile-restart/`.
 * **Approval policy (2026-12-06)**: releases no longer wait for a manual device
   test; `port/auto_promote.py` promotes each verified build and
   `Publish Pre-release` publishes the pre-release after its ledger/artifact/

@@ -2304,4 +2304,28 @@ single-instance handoff로 B 창 06:53:08 오픈, `--use-gl=disabled`, 각 30.0 
 (13.4%)·bbox 334×317+82+9, B AE=7,996.08·diff 20,033/159,874 px(12.5%)·bbox
 345×317+82+9; 정리 07:09:13–20 후 procs 0, 사용자 20795/pending 22/settings
 mtime 불변. 증거: `postfix-verify/default-gl-smoke/`, `two-window-incident/`.
+
+**실제 프로필 재시작 검증 (사용자 요청, 14:14–14:22 KST).** 구 라이브 브라우저
+(20795, 구 바이너리 inode 4489999; 기본 GL GPU 20833 `filters=1`; Bitwarden
+Profile 21 팝업 창만 열림; pending 22, settings mtime 1797876271)를 SIGTERM으로
+정상 종료(2초 후 종료, 잔여 procs 0, pending 22 유지·새 dump 없음)한 뒤 실제
+프로필로 재기동. **인시던트 모드 실제 프로필 테스트 PASS**: browser 8403
+(`/proc/8403/exe` inode 2184720 = 새 `-2` 바이너리), `--use-gl=disabled
+--disable-frame-rate-limit --disable-gpu-vsync --enable-logging=stderr --v=1`,
+초기 GPU **8454 `Seccomp_filters: 2`**·PID 불변, R13 VLOG 2줄
+(14:14:26.667753/668153), Bitwarden 팝업(잠금 화면) 렌더, 같은 프로필 두 번째
+호출(single-instance handoff)로 `GPU-REPRO-RESTART` 애니 창 오픈 → 프레임
+12,150@14:15:36 → 101,790@14:18:40(el=175 s, 551 fps, ≥90k/≥120 s 충족) →
+184,140@14:20:xx; 금지 로그 0·pending dump 0·pending 22 유지; 14:20 창 크롭
+(3초 간격, Xft.dpi 108 → Bitwarden 191,105 609×804, anim 900,120 609×804):
+anim AE=10,629.5(0.0217089), diff 23,629/489,636 px(4.8%), bbox 332×317+54+9,
+title 182,220→184,140; Bitwarden diff 0. 이어서 인시던트 모드 브라우저를
+정상 종료(SIGTERM 8403; 2초, pending 22, dump 없음)하고 **정상 모드**로 재기동
+(같은 실제 프로필/Bitwarden 인자, `--use-gl=disabled`/unthrottled/로깅 없음):
+browser **28997** alive·inode 2184720, 13 Chromium procs, Bitwarden 창
+`Bitwarden` wid 27262979 복원(191,105 609×804) 렌더, GPU **29036
+`Seccomp_filters: 1`**(기본 GL, R13 비적용), 금지 로그 0·새 dump 0·pending
+22, settings mtime 1797916894(정상 재시작 반영). 사용자를 위해 정상 모드
+브라우저를 실행 상태로 유지; 재시작 시 Profile 18 창은 열려 있지 않아
+Bitwarden 팝업만 복원. 증거: `chromium-evidence/r44/actual-profile-restart/`.
 Report: `docs/evidence/reports/REPORT-R44-GPU-GETRLIMIT.md`.
