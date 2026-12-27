@@ -75,6 +75,17 @@
    "retry_approved": false,
    "stage": "build"
   },
+  "7fa61c0c1c1037f5": {
+   "at": "2026-12-27T06:03:09Z",
+   "classification": "infra",
+   "infra_failures": 1,
+   "inputs": {
+    "host_sha": "1521f406c6c575e7",
+    "port_sha": "78b89fd2ce67a038",
+    "recipe_sha": "7431459592fc7419"
+   },
+   "stage": "build"
+  },
   "cc16c8033a84f9a6": {
    "approval_consumed_issues": [],
    "at": "2026-11-07T06:14:22Z",
@@ -513,6 +524,10 @@
   {
    "at": "2026-12-21T20:52:11Z",
    "auto_promotion": "159.0.8154.112-2 sig=cfdec91b9ed0e1ed"
+  },
+  {
+   "at": "2026-12-27T06:03:09Z",
+   "infra-retry-pending": "7fa61c0c1c1037f5"
   }
  ],
  "last_successful_build": {
