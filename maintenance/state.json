@@ -75,17 +75,6 @@
    "retry_approved": false,
    "stage": "build"
   },
-  "7fa61c0c1c1037f5": {
-   "at": "2026-12-27T06:03:09Z",
-   "classification": "infra",
-   "infra_failures": 1,
-   "inputs": {
-    "host_sha": "1521f406c6c575e7",
-    "port_sha": "78b89fd2ce67a038",
-    "recipe_sha": "7431459592fc7419"
-   },
-   "stage": "build"
-  },
   "cc16c8033a84f9a6": {
    "approval_consumed_issues": [],
    "at": "2026-11-07T06:14:22Z",
@@ -410,6 +399,29 @@
    "termux_sha": "eccc43a096a06dbad82d147e6894e516c8b80bb5",
    "upstream_version": "159.0.8154.112",
    "validated": false
+  },
+  {
+   "artifact": "build-52243974702",
+   "artifact_verified": false,
+   "ci_run": 52243974702,
+   "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/52243974702",
+   "deb_sha256": "d3101823e1ade6581ab68bf12073dfc6054b8b367caca52363066df0fabadba0",
+   "deb_version": "159.0.8154.112-3",
+   "host_sha": "1521f406c6c575e7",
+   "is_revision": true,
+   "package_version": "159.0.8154.112-3",
+   "pkg_revision_env": "3",
+   "port_sha": "78b89fd2ce67a038",
+   "recipe_sha": "7431459592fc7419",
+   "recorded_at": "2026-12-28T06:59:51Z",
+   "revision": 3,
+   "signature": "7fa61c0c1c1037f5",
+   "signature_schema": 2,
+   "status": "BUILD_VERIFIED_CANDIDATE",
+   "termux_ref": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
+   "termux_sha": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
+   "upstream_version": "159.0.8154.112",
+   "validated": false
   }
  ],
  "history": [
@@ -528,41 +540,49 @@
   {
    "at": "2026-12-27T06:03:09Z",
    "infra-retry-pending": "7fa61c0c1c1037f5"
+  },
+  {
+   "at": "2026-12-28T06:59:51Z",
+   "success": "159.0.8154.112-3 sig=7fa61c0c1c1037f5"
+  },
+  {
+   "at": "2026-12-28T08:05:07Z",
+   "auto_promotion": "159.0.8154.112-3 sig=7fa61c0c1c1037f5"
   }
  ],
  "last_successful_build": {
-  "artifact": "build-50887788032",
+  "artifact": "build-52243974702",
   "artifact_verified": false,
-  "ci_run": 50887788032,
-  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/50887788032",
-  "deb_sha256": "4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81",
-  "deb_version": "159.0.8154.112-2",
-  "host_sha": "52775616f4befcd9",
+  "ci_run": 52243974702,
+  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/52243974702",
+  "deb_sha256": "d3101823e1ade6581ab68bf12073dfc6054b8b367caca52363066df0fabadba0",
+  "deb_version": "159.0.8154.112-3",
+  "host_sha": "1521f406c6c575e7",
   "is_revision": true,
-  "package_version": "159.0.8154.112-2",
-  "pkg_revision_env": "2",
+  "package_version": "159.0.8154.112-3",
+  "pkg_revision_env": "3",
   "port_sha": "78b89fd2ce67a038",
-  "recipe_sha": "ab2e18d382a51fe3",
-  "recorded_at": "2026-12-21T20:06:46Z",
-  "revision": 2,
-  "signature": "cfdec91b9ed0e1ed",
+  "recipe_sha": "7431459592fc7419",
+  "recorded_at": "2026-12-28T06:59:51Z",
+  "revision": 3,
+  "signature": "7fa61c0c1c1037f5",
   "signature_schema": 2,
   "status": "BUILD_VERIFIED_CANDIDATE",
-  "termux_ref": "eccc43a096a06dbad82d147e6894e516c8b80bb5",
-  "termux_sha": "eccc43a096a06dbad82d147e6894e516c8b80bb5",
+  "termux_ref": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
+  "termux_sha": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
   "upstream_version": "159.0.8154.112",
   "validated": false
  },
  "validated": {
-  "build_signature": "cfdec91b9ed0e1ed",
-  "ci_run": 50887788032,
-  "deb_sha256": "4da6bd8a490940f7d8ae239aebba22727e99648a841321e0d2df53f8b31ecd81",
-  "deb_version": "159.0.8154.112-2",
-  "note": "AUTO-PROMOTED 2026-12-21T20:52:11Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
+  "build_signature": "7fa61c0c1c1037f5",
+  "ci_run": 52243974702,
+  "deb_sha256": "d3101823e1ade6581ab68bf12073dfc6054b8b367caca52363066df0fabadba0",
+  "deb_version": "159.0.8154.112-3",
+  "note": "AUTO-PROMOTED 2026-12-28T08:05:07Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
   "port_sha": "78b89fd2ce67a038",
   "port_version": "0.1.0",
-  "promoted_at": "2026-12-21T20:52:11Z",
-  "termux_sha": "eccc43a096a06dbad82d147e6894e516c8b80bb5",
+  "promoted_at": "2026-12-28T08:05:07Z",
+  "termux_sha": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
   "upstream_version": "159.0.8154.112"
  }
 }
