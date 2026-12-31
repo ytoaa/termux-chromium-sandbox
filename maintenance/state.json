@@ -422,6 +422,29 @@
    "termux_sha": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
    "upstream_version": "159.0.8154.112",
    "validated": false
+  },
+  {
+   "artifact": "build-52919187055",
+   "artifact_verified": false,
+   "ci_run": 52919187055,
+   "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/52919187055",
+   "deb_sha256": "7eb60c769b3f89df7fcb6cee78da71177166d3f174841fdb6ae362e509a47092",
+   "deb_version": "159.0.8154.112-4",
+   "host_sha": "1521f406c6c575e7",
+   "is_revision": true,
+   "package_version": "159.0.8154.112-4",
+   "pkg_revision_env": "4",
+   "port_sha": "78b89fd2ce67a038",
+   "recipe_sha": "0eac409bd1e34fef",
+   "recorded_at": "2026-12-31T06:53:54Z",
+   "revision": 4,
+   "signature": "1c047a5dc637753e",
+   "signature_schema": 2,
+   "status": "BUILD_VERIFIED_CANDIDATE",
+   "termux_ref": "8fd15fd25bdc2526127a93b600ce6a4dcdee7dd3",
+   "termux_sha": "8fd15fd25bdc2526127a93b600ce6a4dcdee7dd3",
+   "upstream_version": "159.0.8154.112",
+   "validated": false
   }
  ],
  "history": [
@@ -548,41 +571,49 @@
   {
    "at": "2026-12-28T08:05:07Z",
    "auto_promotion": "159.0.8154.112-3 sig=7fa61c0c1c1037f5"
+  },
+  {
+   "at": "2026-12-31T06:53:54Z",
+   "success": "159.0.8154.112-4 sig=1c047a5dc637753e"
+  },
+  {
+   "at": "2026-12-31T07:57:11Z",
+   "auto_promotion": "159.0.8154.112-4 sig=1c047a5dc637753e"
   }
  ],
  "last_successful_build": {
-  "artifact": "build-52243974702",
+  "artifact": "build-52919187055",
   "artifact_verified": false,
-  "ci_run": 52243974702,
-  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/52243974702",
-  "deb_sha256": "d3101823e1ade6581ab68bf12073dfc6054b8b367caca52363066df0fabadba0",
-  "deb_version": "159.0.8154.112-3",
+  "ci_run": 52919187055,
+  "ci_url": "https://github.com/ytoaa/termux-chromium-sandbox/actions/runs/52919187055",
+  "deb_sha256": "7eb60c769b3f89df7fcb6cee78da71177166d3f174841fdb6ae362e509a47092",
+  "deb_version": "159.0.8154.112-4",
   "host_sha": "1521f406c6c575e7",
   "is_revision": true,
-  "package_version": "159.0.8154.112-3",
-  "pkg_revision_env": "3",
+  "package_version": "159.0.8154.112-4",
+  "pkg_revision_env": "4",
   "port_sha": "78b89fd2ce67a038",
-  "recipe_sha": "7431459592fc7419",
-  "recorded_at": "2026-12-28T06:59:51Z",
-  "revision": 3,
-  "signature": "7fa61c0c1c1037f5",
+  "recipe_sha": "0eac409bd1e34fef",
+  "recorded_at": "2026-12-31T06:53:54Z",
+  "revision": 4,
+  "signature": "1c047a5dc637753e",
   "signature_schema": 2,
   "status": "BUILD_VERIFIED_CANDIDATE",
-  "termux_ref": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
-  "termux_sha": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
+  "termux_ref": "8fd15fd25bdc2526127a93b600ce6a4dcdee7dd3",
+  "termux_sha": "8fd15fd25bdc2526127a93b600ce6a4dcdee7dd3",
   "upstream_version": "159.0.8154.112",
   "validated": false
  },
  "validated": {
-  "build_signature": "7fa61c0c1c1037f5",
-  "ci_run": 52243974702,
-  "deb_sha256": "d3101823e1ade6581ab68bf12073dfc6054b8b367caca52363066df0fabadba0",
-  "deb_version": "159.0.8154.112-3",
-  "note": "AUTO-PROMOTED 2026-12-28T08:05:07Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
+  "build_signature": "1c047a5dc637753e",
+  "ci_run": 52919187055,
+  "deb_sha256": "7eb60c769b3f89df7fcb6cee78da71177166d3f174841fdb6ae362e509a47092",
+  "deb_version": "159.0.8154.112-4",
+  "note": "AUTO-PROMOTED 2026-12-31T07:57:11Z by daily maintenance (maintainer policy 2026-12-06: approval without device test). Verification is limited to the automated build/port gates; NO DEVICE TEST was executed for this baseline and none is claimed.",
   "port_sha": "78b89fd2ce67a038",
   "port_version": "0.1.0",
-  "promoted_at": "2026-12-28T08:05:07Z",
-  "termux_sha": "29937c5b2c9dd661ed4afd4b378b3efdcb80ade8",
+  "promoted_at": "2026-12-31T07:57:11Z",
+  "termux_sha": "8fd15fd25bdc2526127a93b600ce6a4dcdee7dd3",
   "upstream_version": "159.0.8154.112"
  }
 }
